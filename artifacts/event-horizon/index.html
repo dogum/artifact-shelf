@@ -68,6 +68,10 @@ input::placeholder{color:var(--dim)}
   .card{padding:18px 18px}
   .info{top:auto;bottom:130px}
 }
+@media(min-width:641px) and (max-width:1060px){
+  .bl{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .gate{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+}
 @media(prefers-reduced-motion:reduce){.gate,.chord{transition:none}}
 </style>
 </head>
@@ -620,7 +624,7 @@ async function startAudio() {
     const url = URL.createObjectURL(new Blob([PROC], { type: 'application/javascript' }));
     await ctx.audioWorklet.addModule(url);
     node = new AudioWorkletNode(ctx, 'eh-dsp', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { bytes: wasmBytes.buffer.slice(0), seed, scene: sceneIdx } });
-    node.port.onmessage = e => queue.push({ at: e.data.t, ev: e.data.ev, lv: e.data.lv });
+    node.port.onmessage = e => { queue.push({ at: e.data.t, ev: e.data.ev, lv: e.data.lv }); if (queue.length > 400) queue.splice(0, queue.length - 400); };
     mode = 'worklet';
   } catch (err) {
     console.warn('AudioWorklet unavailable, using ScriptProcessor:', err && err.message);
@@ -633,7 +637,7 @@ async function startAudio() {
         x.process(); const b = x.memory.buffer;
         L.set(new Float32Array(b, x.out_l(), 128), o); R.set(new Float32Array(b, x.out_r(), 128), o);
         const c = x.ev_count(), t = e.playbackTime + o / ctx.sampleRate;
-        queue.push({ at: t, ev: c ? new Float32Array(b, x.ev_ptr(), c * 3).slice() : null, lv: new Float32Array(b, x.levels_ptr(), 12).slice() });
+        queue.push({ at: t, ev: c ? new Float32Array(b, x.ev_ptr(), c * 3).slice() : null, lv: new Float32Array(b, x.levels_ptr(), 12).slice() }); if (queue.length > 400) queue.splice(0, queue.length - 400);
         x.ev_clear();
       }
     };
