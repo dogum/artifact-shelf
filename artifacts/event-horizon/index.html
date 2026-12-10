@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Horizon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: hushed, astronomical, an instrument rather than a website.
+IDEA: an observatory console looking at a black hole that plays itself.
+PICTURE: the full-bleed lensed black hole; UI is quiet glass at the edges.
+COLOUR and TYPE: void black, blackbody gold-to-white light, cold starlight blue; Cormorant italic + Inter.
+LAYOUT: picture is the page; title top-left, telemetry top-right, scenes bottom-left, writing bottom-right.
+*/
+:root{color-scheme:dark;--ink:#f1ede4;--dim:rgba(241,237,228,.62);--glass:rgba(10,10,14,.42);--line:rgba(241,237,228,.14);--cold:#a9cbff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.hud{position:fixed;z-index:2;pointer-events:none}
+.hud *{pointer-events:auto}
+.tl{top:max(18px,env(safe-area-inset-top));left:22px;max-width:min(440px,70vw)}
+h1{font:italic 500 clamp(34px,4.6vw,54px)/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:-.01em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.sub{color:var(--dim);margin:6px 0 0;font-size:14px}
+.tr{top:max(18px,env(safe-area-inset-top));right:22px;text-align:right;display:grid;justify-items:end;gap:4px}
+.chord{font:italic 500 34px/1 "Cormorant Garamond",Georgia,serif;min-height:34px;transition:opacity .4s}
+.tele{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#spec{width:168px;height:34px;display:block;opacity:.9}
+.bl{left:18px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 36px)}
+.br{right:18px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+button,input{font:500 14px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+button:hover{border-color:rgba(241,237,228,.4)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cold);outline-offset:2px}
+button[aria-pressed=true]{background:rgba(241,237,228,.92);color:#0b0b10;border-color:transparent}
+button .k{opacity:.5;margin-right:6px;font-variant-numeric:tabular-nums}
+input{cursor:text;font-size:16px;width:min(230px,52vw);padding:0 18px}
+input::placeholder{color:var(--dim)}
+.gate{position:fixed;inset:auto 0 0 0;z-index:3;display:grid;place-items:center;padding:0 16px calc(96px + env(safe-area-inset-bottom));pointer-events:none;transition:opacity 1.2s,transform 1.2s}
+.gate.gone{opacity:0;transform:translateY(12px)}
+.gate.gone *{pointer-events:none!important}
+.card{pointer-events:auto;text-align:center;background:rgba(6,6,10,.5);border:1px solid var(--line);border-radius:22px;padding:22px 26px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-width:460px}
+.card p{margin:0 0 14px;color:var(--dim)}
+.card .go{font-size:16px;padding:0 26px;min-height:50px;background:var(--ink);color:#08080c;border:0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hint{color:var(--dim);font-size:13px;margin-top:12px!important;margin-bottom:0!important}
+.info{position:fixed;z-index:4;right:18px;top:120px;width:min(400px,calc(100vw - 36px));background:rgba(8,8,12,.82);border:1px solid var(--line);border-radius:18px;padding:18px 20px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:none;font-size:14px;max-height:calc(100vh - 220px);overflow:auto}
+.info.open{display:block}
+.info h2{font:italic 500 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+.info dt{font-weight:600;margin-top:10px}
+.info dd{margin:2px 0 0;color:var(--dim)}
+.err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:9}
+@media(max-width:640px){
+  .tl{left:16px;max-width:62vw}
+  h1{font-size:34px}.sub{font-size:13px}
+  .tr{top:max(16px,env(safe-area-inset-top));right:14px;gap:6px}
+  #spec,#tele1,#tele2{display:none}
+  .chord{font-size:24px;min-height:24px}
+  #infoBtn{min-height:40px;padding:0 13px;font-size:13px}
+  .bl{left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));max-width:none;flex-wrap:nowrap;overflow-x:auto;padding:0 12px;gap:6px;scrollbar-width:none;pointer-events:auto}
+  .bl::-webkit-scrollbar{display:none}
+  .bl button{flex:none;padding:0 14px}.bl .k{display:none}
+  .br{right:12px;left:12px;justify-content:space-between;flex-wrap:nowrap;gap:6px}
+  .br button{padding:0 13px}
+  input{flex:1;width:auto}
+  .gate{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+  .card{padding:18px 18px}
+  .info{top:auto;bottom:130px}
+}
+@media(min-width:641px) and (max-width:1060px){
+  .bl{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .gate{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.gate,.chord{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="A black hole bending the light of its accretion disk; tap to play notes"></canvas>
+
+<div class="hud tl">
+  <h1>Event Horizon</h1>
+  <p class="sub">A black hole that plays itself. Its heartbeat, chords and bells move every particle you see.</p>
+</div>
+
+<div class="hud tr">
+  <div class="chord" id="chord" aria-live="polite">&nbsp;</div>
+  <canvas id="spec" width="336" height="68" aria-hidden="true"></canvas>
+  <div class="tele" id="tele1">&nbsp;</div>
+  <div class="tele" id="tele2">&nbsp;</div>
+  <button id="infoBtn" aria-expanded="false" aria-controls="info">How it works</button>
+</div>
+
+<div class="info" id="info" role="dialog" aria-label="How it works">
+  <h2>What’s running</h2>
+  <dl>
+    <dt>Sound: WebAssembly</dt>
+    <dd>A <span id="wasmKB">15</span> KB module compiled from C (no libc, no samples) renders every audio sample in an AudioWorklet. It has FM voices, chords chosen by a Markov chain, Euclidean arpeggios, a two-beat heartbeat, a ping-pong delay and a Freeverb reverb.</dd>
+    <dt>Motion: GPU physics</dt>
+    <dd><span id="pcount">262,144</span> particles. Position and velocity live in float textures and are integrated by fragment shaders every frame. Forces include orbital steering, curl noise, spring morph targets, shockwaves and your gravity well.</dd>
+    <dt>Light: gravitational lensing</dt>
+    <dd>Particles are split at the black hole’s depth. Everything behind it is bent by the point-lens equation β = θ − θ<sub>E</sub>²/θ, with separate Einstein radii for the disk and the distant stars. That’s why the far side of the disk arcs over the shadow. The approaching side is brightened by Doppler beaming.</dd>
+    <dt>Glow: hand-built HDR</dt>
+    <dd>Half-float targets, a 13-tap downsample and tent-upsample bloom chain, ACES tone mapping and a little lens dispersion.</dd>
+    <dt>Sync</dt>
+    <dd>The worklet timestamps each note. The visuals release it when <code>getOutputTimestamp()</code> says it’s reaching your ears. The photon ring is the live spectrum, wrapped around the shadow.</dd>
+  </dl>
+</div>
+
+<div class="hud bl" id="scenes" role="group" aria-label="Scenes"></div>
+
+<div class="hud br">
+  <form id="wordForm" style="display:contents">
+    <input id="word" maxlength="24" placeholder="Write in light…" aria-label="Text for the particles to spell" autocomplete="off" spellcheck="false">
+  </form>
+  <button id="autoBtn" aria-pressed="true" title="Cycle scenes automatically">Auto</button>
+  <button id="soundBtn" aria-pressed="false">Sound off</button>
+</div>
+
+<div class="gate" id="gate">
+  <div class="card">
+    <p>Best with headphones. The music is synthesized live as you watch.</p>
+    <div class="actions"><button class="go" id="goBtn">Begin with sound</button><button id="quietBtn">Watch silently</button></div>
+    <p class="hint">Drag to orbit · tap to strike a note · hold to pull, release to burst · keys A–L play · 1–5 scenes</p>
+  </div>
+</div>
+
+<div class="err" id="err"><div><h1>This needs WebGL 2</h1><p class="sub">Try a current Chrome, Edge, Firefox or Safari.</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const WASM_B64 = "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QQAoAsiYgYAAITRBACgC0JeBgAAhNUEAKALYloGAACE2QQAoAuCVgYAAITdBACgC6JSBgAAhOEEAKALwk4GAACE5QQAgAkEAKgKcjICAAJU4ApzBsoAAQQAgBiAHIAUgBCAIIBUgASAZIBogGyAcIB0gHiAfICAgISAiICMgJCAlICYgJyAoICkgKiArICwgLSAuIC8gMCAxIDIgMyA0IDUgNiA3IDggOWpqampqampqampqampqampqampqampqampqampqampqampqampqarI4ApjBsoAAIABBIGokgICAgAALCABB8LiygAALCABB8LyygAALCABB8MCygAALCABBwMGygAALCwBBACgCwNmygAALDQBBAEEANgLA2bKAAAsL1gQCAEGACAucBAIAAAAFAAAABwAAAAkAAAAFAAAAAAAAAAAAAAAAAAAACtcjPQrXoz2PwnU9zczMPQrXIz4AAAAAAAAAAAAAAAAAAIA+zcwMPzMzMz8zM3M/ZmbmPgAAAAAAAAAAAAAAAAIAAAAEAAAABQAAAAkAAAAAAAAABwAAAAoAAAAAAAAAAgAAAAUAAAAJAAAABAAAAAUAAAAHAAAACQAAAAAAAAAEAAAAAgAAAAAAAAACAAAABAAAAAcAAAAJAAAACwAAAAcAAAAJAAAACgAAAAIAAAAFAAAAAAAAAAkAAAAAAAAAAgAAAAQAAAAHAAAACwAAAAAAAAACAAAABAAAAAcAAAALAAAACQAAAAAAAAAAAAAAAQAAAAIAAAAEAAAAAgAAAAMAAAAAAAAAAwAAAAYAAAAAAAAAAAAAAAUAAAABAAAAAQAAAAAAAAACAAAAAQAAAAQAAAACAAAABQAAAAIAAAAAAAAAAAAAAAAAAAAAAAAANQAAADkAAAA8AAAAQAAAAEUAAAA1AAAAOQAAAD4AAABAAAAARQAAADQAAAA5AAAAPAAAAEAAAABDAAAANwAAADwAAAA+AAAAQAAAAEMAAAA1AAAAOgAAAD4AAABBAAAARQAAADQAAAA3AAAAPAAAAEAAAABFAAAANwAAADsAAAA+AAAAQAAAAEUAAAAAAAAAJgAAACIAAAApAAAAKAAAACsAAAAhAAAAJAAAAABBnAwLLACAO0e5eTee6AMAAAMAAADNzEw9zczMPmZmZj/NzMw+AAAgQv////8JAAAA";
+const $ = id => document.getElementById(id);
+
+/* ================================================================
+   Renderer & capability checks
+   ================================================================ */
+const canvas = $('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+  if (!renderer.capabilities.isWebGL2) throw new Error('no webgl2');
+} catch (e) { $('err').style.display = 'grid'; throw e; }
+renderer.autoClear = true;
+renderer.setClearColor(0x000000, 1);
+const gl = renderer.getContext();
+const floatRT = renderer.extensions.has('EXT_color_buffer_float');
+const coarse = matchMedia('(pointer:coarse)').matches;
+const smallScreen = Math.min(screen.width, screen.height) < 700;
+const SIM = (coarse || smallScreen || !floatRT) ? 256 : 512;
+const N = SIM * SIM;
+$('pcount').textContent = N.toLocaleString('en-US');
+$('wasmKB').textContent = Math.round(Math.floor(WASM_B64.length * 3 / 4) / 1024);
+let DPR = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================================================================
+   GLSL library
+   ================================================================ */
+const H = `precision highp float;precision highp int;precision highp sampler2D;`;
+const QUAD_VS = `${H}in vec3 position;out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+10.)*x);}
+vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 nr=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=nr.x;p1*=nr.y;p2*=nr.z;p3*=nr.w;
+  vec4 m=max(.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;
+  return 105.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+vec3 grad3(vec3 p){const float e=.12;float n=snoise(p);return vec3(snoise(p+vec3(e,0.,0.))-n,snoise(p+vec3(0.,e,0.))-n,snoise(p+vec3(0.,0.,e))-n)/e;}
+vec3 curl(vec3 p){return cross(grad3(p),grad3(p+vec3(31.4,17.1,-9.7)));}
+float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float hash13(vec3 p3){p3=fract(p3*.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}
+`;
+
+/* shared respawn: where swallowed particles re-enter (outer disk) */
+const RESPAWN = `
+vec3 respawn(float seed,float t){
+  float h1=hash12(vec2(seed*917.3,t)),h2=hash12(vec2(t*1.37,seed*311.1));
+  float a=h1*6.2831853,r=8.+h2*6.;
+  return vec3(cos(a)*r,(h2-.5)*.5,sin(a)*r);
+}`;
+
+const SIM_UNIFORMS = `
+uniform sampler2D tPos,tVel,tTarget;
+uniform float uTime,uDt,uDisk,uNeb,uForm,uBill,uBillScale,uKick,uBass,uEnergy,uRot,uGM,uHorizon;
+uniform vec4 uShock[8];uniform float uShockS[8];uniform vec4 uWell;
+uniform vec3 uCamR,uCamU,uCamB;
+in vec2 vUv;out vec4 fragColor;`;
+
+const VEL_FS = `${H}${SIM_UNIFORMS}${NOISE}${RESPAWN}
+void main(){
+  vec4 P=texture(tPos,vUv);vec4 Vt=texture(tVel,vUv);
+  vec3 p=P.xyz,v=Vt.xyz;float seed=P.w;
+  float r=length(p),rxz=max(length(p.xz),1e-3);
+  vec3 a=vec3(0.);
+  if(uDisk>.001){
+    vec3 t=vec3(-p.z,0.,p.x)/rxz;
+    float vc=sqrt(uGM/max(rxz,1.6))*(1.+uBass*.45);
+    float inflow=.04+.55*smoothstep(4.2,1.9,rxz);
+    vec3 desired=t*vc-vec3(p.x,0.,p.z)/rxz*inflow;
+    float hy=(seed-.5)*.1*rxz*(1.+.8*uEnergy);
+    vec3 ad=(desired-v)*1.6;
+    ad.y=(hy-p.y)*2.2-v.y*1.4;
+    ad+=curl(p*.33+vec3(0.,uTime*.05,0.))*.32*(.4+uEnergy);
+    a+=ad*uDisk;
+  }
+  if(uNeb>.001){
+    vec3 an=curl(p*.11+vec3(uTime*.025))*2.4-p*.03-v*.45;
+    an-=p/(r*r*r+2.)*5.;
+    a+=an*uNeb;
+  }
+  if(uForm>.001){
+    vec3 T=texture(tTarget,vUv).xyz;
+    float c=cos(uRot),s=sin(uRot);
+    vec3 Tr=vec3(c*T.x+s*T.z,T.y,-s*T.x+c*T.z);
+    vec3 Tb=uCamR*T.x*uBillScale+uCamU*T.y*uBillScale+uCamB*T.z;
+    vec3 Tt=mix(Tr,Tb,uBill);
+    vec3 af=(Tt-p)*5.5-v*3.3+curl(p*.5+uTime*.1)*.5*(.3+uEnergy)*(1.-.85*uBill);
+    a+=af*uForm;
+  }
+  a+=p/(r+1e-4)*uKick*3.2/(1.+.12*r);
+  for(int i=0;i<8;i++){
+    float age=uTime-uShock[i].w;
+    if(age<0.||age>4.5)continue;
+    vec3 d=p-uShock[i].xyz;float dl=length(d)+1e-4;
+    float R=age*8.;float w=exp(-pow((dl-R)/1.3,2.))*exp(-age*1.1);
+    a+=d/dl*w*uShockS[i]*16.;
+  }
+  if(uWell.w>0.){
+    vec3 d=uWell.xyz-p;float dl2=dot(d,d);
+    a+=d/(dl2+.8)*uWell.w*9.+cross(uCamB,d)/(dl2+1.5)*uWell.w*5.-v*.6*uWell.w;
+  }
+  v+=a*uDt;
+  float sp=length(v);if(sp>30.)v*=30./sp;
+  float gone=0.;
+  if(length(p+v*uDt)<uHorizon){
+    vec3 q=respawn(seed,uTime);float rq=length(q.xz);
+    v=vec3(-q.z,0.,q.x)/rq*sqrt(uGM/rq);gone=1.;
+  }
+  fragColor=vec4(v,gone);
+}`;
+
+const POS_FS = `${H}${SIM_UNIFORMS}${NOISE}${RESPAWN}
+void main(){
+  vec4 P=texture(tPos,vUv);vec4 Vt=texture(tVel,vUv);
+  vec3 p=P.xyz+Vt.xyz*uDt;
+  if(Vt.w>.5||length(p)>140.)p=respawn(P.w,uTime); /* swallowed by the horizon: re-enter at the outer disk */
+  fragColor=vec4(p,P.w);
+}`;
+
+const COPY_FS = `${H}uniform sampler2D tSrc;in vec2 vUv;out vec4 fragColor;void main(){fragColor=texture(tSrc,vUv);}`;
+
+/* particle render */
+const PT_VS = `${H}
+in vec3 position;
+uniform sampler2D tPos,tVel;
+uniform mat4 modelViewMatrix,projectionMatrix;
+uniform vec3 uCamPos;
+uniform float uSize,uSide,uBhZ,uInt,uDoppler,uTime,uHigh,uNeb,uForm,uKick,uBill;
+uniform vec3 uTint;
+out vec3 vCol;
+vec3 bb(float t){ /* blackbody-ish ramp */
+  vec3 c=mix(vec3(.9,.16,.03),vec3(1.,.5,.13),smoothstep(0.,.35,t));
+  c=mix(c,vec3(1.,.86,.66),smoothstep(.3,.65,t));
+  return mix(c,vec3(.62,.76,1.),smoothstep(.65,1.,t));
+}
+void main(){
+  vec4 P=texture(tPos,position.xy);vec3 v=texture(tVel,position.xy).xyz;
+  vec4 mv=modelViewMatrix*vec4(P.xyz,1.);
+  float back=step(mv.z,uBhZ);
+  if(abs(back-uSide)>.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+  gl_Position=projectionMatrix*mv;
+  float sp=length(v);
+  vec3 toCam=normalize(uCamPos-P.xyz);
+  float beta=clamp(dot(v,toCam)/6.5,-.45,.45)*uDoppler;
+  float D=pow(1./(1.-beta),.8333);
+  float temp=clamp(sp/5.5+beta*.5+uKick*.15,0.,1.);
+  vec3 col=bb(temp);
+  float h=fract(P.w*7.13);
+  vec3 neb=mix(vec3(.25,.55,1.),vec3(1.,.35,.6),smoothstep(.3,.9,h));
+  neb=mix(neb,vec3(.5,1.,.85),step(.82,h)*.6);
+  col=mix(col,neb*neb*(.7+temp)*1.3,uNeb*.9);
+  col=mix(col,mix(vec3(.75,.88,1.),vec3(1.,.8,.55),smoothstep(.2,.9,temp)),uForm*.6);
+  col*=uTint;
+  float spark=1.+uHigh*4.*step(.985,fract(position.z*97.31+uTime*.7));
+  col*=D*D*D*uInt*spark*(1.-.5*uBill);
+  float s=uSize*(.6+.8*position.z)/max(-mv.z,.1)*(1.-.35*uBill);
+  if(s<1.5){col*=s*s/2.25;s=1.5;}
+  gl_PointSize=min(s,28.);
+  vCol=col;
+}`;
+const PT_FS = `${H}in vec3 vCol;out vec4 fragColor;void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;fragColor=vec4(vCol*exp(-d*3.2),1.);}`;
+
+/* lens composite */
+const LENS_FS = `${H}${NOISE}
+uniform sampler2D tBack,tFront,tSpec;
+uniform vec2 uC;uniform float uAspect,uShadow,uReDisk,uReStar,uKick,uTime,uTanY;
+uniform vec3 uCamR,uCamU,uCamF;uniform vec3 uRing;
+in vec2 vUv;out vec4 fragColor;
+vec3 rayDir(vec2 uv){vec2 n=uv*2.-1.;return normalize(uCamF+n.x*uTanY*uAspect*uCamR+n.y*uTanY*uCamU);}
+vec3 sky(vec3 d){
+  vec3 col=vec3(0.);
+  for(int l=0;l<3;l++){
+    float sc=55.+float(l)*65.;vec3 q=d*sc;vec3 id=floor(q);vec3 f=fract(q)-.5;
+    float h=hash13(id+float(l)*17.1);
+    if(h>.935){
+      vec3 o=(vec3(hash13(id+1.3),hash13(id+2.7),hash13(id+5.1))-.5)*.6;
+      float b=(h-.935)/.065;float dd=length(f-o);
+      vec3 sc2=mix(vec3(1.,.78,.6),vec3(.7,.82,1.),hash13(id+9.2));
+      col+=sc2*b*b*(smoothstep(.11,0.,dd)*1.6+smoothstep(.3,0.,dd)*.12)*(1.4-float(l)*.35);
+    }
+  }
+  vec3 bn=normalize(vec3(.3,1.,.2));float band=exp(-pow(dot(d,bn)/.22,2.));
+  float n=snoise(d*2.4)*.5+snoise(d*5.1)*.25+.5;
+  col+=mix(vec3(.035,.02,.06),vec3(.06,.04,.025),n)*band*n*n*.55;
+  col+=vec3(.002,.003,.006)*(snoise(d*1.3)*.5+.5);
+  return col;
+}
+void main(){
+  vec2 asp=vec2(uAspect,1.);
+  vec2 p=(vUv-uC)*asp;float r=max(length(p),1e-5);vec2 dir=p/r;
+  float sh=uShadow*(1.+uKick*.035);
+  vec2 srcD=uC+dir*(r-uReDisk*uReDisk/r)/asp;
+  vec2 srcS=uC+dir*(r-uReStar*uReStar/r)/asp;
+  vec3 back=vec3(0.);
+  if(all(greaterThan(srcD,vec2(0.)))&&all(lessThan(srcD,vec2(1.))))back=texture(tBack,srcD).rgb;
+  vec3 col=back+sky(rayDir(srcS));
+  col*=smoothstep(sh*.985,sh*1.02,r);
+  float ang=abs(atan(p.y,p.x))/3.14159265;
+  float spec=texture(tSpec,vec2(.02+ang*.96,.5)).r;
+  float rw=sh*.03;
+  float ring=exp(-pow((r-sh*1.055)/rw,2.));
+  float halo=exp(-pow((r-sh*1.12)/(sh*.12),2.));
+  col+=uRing*(ring*(.35+3.2*spec*spec+uKick*1.6)+halo*(.04+.5*spec*spec));
+  col*=smoothstep(sh*.96,sh*1.,r);
+  col+=texture(tFront,vUv).rgb;
+  fragColor=vec4(col,1.);
+}`;
+
+/* bloom */
+const DOWN_FS = `${H}uniform sampler2D tSrc;uniform vec2 uTx;uniform float uKaris;in vec2 vUv;out vec4 fragColor;
+vec3 k(vec3 c){return c/(1.+dot(c,vec3(.2126,.7152,.0722))*.25);}
+void main(){vec2 t=uTx;
+vec3 a=texture(tSrc,vUv+t*vec2(-2,2)).rgb,b=texture(tSrc,vUv+t*vec2(0,2)).rgb,c=texture(tSrc,vUv+t*vec2(2,2)).rgb;
+vec3 d=texture(tSrc,vUv+t*vec2(-2,0)).rgb,e=texture(tSrc,vUv).rgb,f=texture(tSrc,vUv+t*vec2(2,0)).rgb;
+vec3 g=texture(tSrc,vUv+t*vec2(-2,-2)).rgb,h=texture(tSrc,vUv+t*vec2(0,-2)).rgb,i=texture(tSrc,vUv+t*vec2(2,-2)).rgb;
+vec3 j=texture(tSrc,vUv+t*vec2(-1,1)).rgb,l=texture(tSrc,vUv+t*vec2(1,1)).rgb,m=texture(tSrc,vUv+t*vec2(-1,-1)).rgb,n=texture(tSrc,vUv+t*vec2(1,-1)).rgb;
+vec3 o=e*.125+(a+c+g+i)*.03125+(b+d+f+h)*.0625+(j+l+m+n)*.125;
+if(uKaris>.5)o=k(o);
+fragColor=vec4(o,1.);}`;
+const UP_FS = `${H}uniform sampler2D tSmall,tCur;uniform vec2 uTx;uniform float uR;in vec2 vUv;out vec4 fragColor;
+void main(){vec2 t=uTx*uR;
+vec3 s=texture(tSmall,vUv).rgb*4.;
+s+=(texture(tSmall,vUv+vec2(t.x,0)).rgb+texture(tSmall,vUv-vec2(t.x,0)).rgb+texture(tSmall,vUv+vec2(0,t.y)).rgb+texture(tSmall,vUv-vec2(0,t.y)).rgb)*2.;
+s+=texture(tSmall,vUv+t).rgb+texture(tSmall,vUv-t).rgb+texture(tSmall,vUv+vec2(t.x,-t.y)).rgb+texture(tSmall,vUv+vec2(-t.x,t.y)).rgb;
+fragColor=vec4(texture(tCur,vUv).rgb+s/16.,1.);}`;
+const FINAL_FS = `${H}uniform sampler2D tScene,tBloom;uniform float uBloom,uExpo,uTime,uCA,uAspect;in vec2 vUv;out vec4 fragColor;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+float h(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+void main(){vec2 d=vUv-.5;
+vec3 c;c.r=texture(tScene,vUv-d*uCA).r;c.g=texture(tScene,vUv).g;c.b=texture(tScene,vUv+d*uCA).b;
+c+=texture(tBloom,vUv).rgb*uBloom;
+c=aces(c*uExpo);
+float vg=1.-dot(d*vec2(uAspect*.75,1.),d*vec2(uAspect*.75,1.))*.55;c*=vg;
+c=pow(c,vec3(1./2.2));
+c+=(h(gl_FragCoord.xy+fract(uTime)*97.)-.5)/255.*1.5;
+fragColor=vec4(c,1.);}`;
+
+/* ================================================================
+   GPU plumbing
+   ================================================================ */
+const quadScene = new THREE.Scene();
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+quad.frustumCulled = false;
+quadScene.add(quad);
+const mat = (fs, uniforms) => new THREE.RawShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: fs, uniforms, glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false });
+function pass(m, target) { quad.material = m; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); }
+function rt(w, h, type, filter) {
+  return new THREE.WebGLRenderTarget(w, h, { type, format: THREE.RGBAFormat, minFilter: filter, magFilter: filter, depthBuffer: false, stencilBuffer: false, wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping });
+}
+const simType = floatRT ? THREE.FloatType : THREE.HalfFloatType;
+const posRT = [rt(SIM, SIM, simType, THREE.NearestFilter), rt(SIM, SIM, simType, THREE.NearestFilter)];
+const velRT = [rt(SIM, SIM, simType, THREE.NearestFilter), rt(SIM, SIM, simType, THREE.NearestFilter)];
+const dataTex = arr => { const t = new THREE.DataTexture(arr, SIM, SIM, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
+
+/* ---------- initial state: a Keplerian disk ---------- */
+const GM = 14;
+const rnd = (() => { let s = 1234567; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+{
+  const P = new Float32Array(N * 4), Vv = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    const seed = rnd(), r = 2.4 + 12 * Math.pow(rnd(), 1.5), a = rnd() * Math.PI * 2;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r, y = (seed - .5) * .1 * r;
+    P.set([x, y, z, seed], i * 4);
+    const vc = Math.sqrt(GM / r);
+    Vv.set([-Math.sin(a) * vc, 0, Math.cos(a) * vc, 0], i * 4);
+  }
+  const copy = mat(COPY_FS, { tSrc: { value: null } });
+  const pt = dataTex(P), vt = dataTex(Vv);
+  for (const k of [0, 1]) { copy.uniforms.tSrc.value = pt; pass(copy, posRT[k]); copy.uniforms.tSrc.value = vt; pass(copy, velRT[k]); }
+  pt.dispose(); vt.dispose();
+}
+
+/* ---------- morph targets ---------- */
+function makeArmillary() {
+  const T = new Float32Array(N * 4), ga = Math.PI * (3 - Math.sqrt(5));
+  const tilts = [[0.35, 0], [-0.5, 1.1], [1.2, 2.2]];
+  for (let i = 0; i < N; i++) {
+    const u = rnd();
+    let x, y, z;
+    if (u < 0.72) {
+      const k = i / N, yy = 1 - 2 * ((i * 7919) % N) / N, rr = Math.sqrt(1 - yy * yy), th = ga * i;
+      const R = 6.2 + (rnd() - .5) * .12;
+      x = Math.cos(th) * rr * R; y = yy * R; z = Math.sin(th) * rr * R; void k;
+    } else {
+      const ring = tilts[Math.floor(rnd() * 3)], a = rnd() * Math.PI * 2, R = 8.6 + (rnd() - .5) * .35;
+      let px = Math.cos(a) * R, py = (rnd() - .5) * .08, pz = Math.sin(a) * R;
+      const c = Math.cos(ring[0]), s = Math.sin(ring[0]);
+      [py, pz] = [py * c - pz * s, py * s + pz * c];
+      const c2 = Math.cos(ring[1]), s2 = Math.sin(ring[1]);
+      [px, pz] = [px * c2 + pz * s2, -px * s2 + pz * c2];
+      x = px; y = py; z = pz;
+    }
+    T.set([x, y, z, 0], i * 4);
+  }
+  return dataTex(T);
+}
+function makeKnot() {
+  const T = new Float32Array(N * 4), p = 2, q = 5, R = 5.4, r = 2.1;
+  for (let i = 0; i < N; i++) {
+    const t = rnd() * Math.PI * 2, w = R + r * Math.cos(q * t);
+    let x = w * Math.cos(p * t), z = w * Math.sin(p * t), y = r * Math.sin(q * t);
+    const g = Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * .28, a = rnd() * 6.283, b = Math.acos(2 * rnd() - 1);
+    x += g * Math.sin(b) * Math.cos(a); y += g * Math.cos(b); z += g * Math.sin(b) * Math.sin(a);
+    T.set([x, y, z, 0], i * 4);
+  }
+  return dataTex(T);
+}
+const textCanvas = document.createElement('canvas');
+function makeText(str) {
+  const W = 2048, Hh = 512, c = textCanvas; c.width = W; c.height = Hh;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.clearRect(0, 0, W, Hh); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let fs = 300; g.font = `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`;
+  const mw = g.measureText(str).width; if (mw > W * .92) { fs = Math.floor(fs * W * .92 / mw); g.font = `italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`; }
+  g.fillText(str, W / 2, Hh / 2);
+  const img = g.getImageData(0, 0, W, Hh).data, pts = [];
+  let minX = W, maxX = 0;
+  for (let y = 0; y < Hh; y += 2) for (let x = 0; x < W; x += 2) if (img[(y * W + x) * 4 + 3] > 140) { pts.push(x, y); if (x < minX) minX = x; if (x > maxX) maxX = x; }
+  const T = new Float32Array(N * 4), n = pts.length / 2, scale = 15 / W;
+  textWidth = Math.max(1, (maxX - minX) * scale);
+  for (let i = 0; i < N; i++) {
+    if (!n) { T.set([0, 0, 4, 0], i * 4); continue; }
+    const k = Math.floor(rnd() * n);
+    const x = (pts[k * 2] + rnd() * 2 - W / 2) * scale, y = -(pts[k * 2 + 1] + rnd() * 2 - Hh / 2) * scale;
+    T.set([x, y, 4.2 + (rnd() - .5) * .25, 0], i * 4);
+  }
+  return dataTex(T);
+}
+let textWidth = 12;
+const targets = { armillary: makeArmillary(), knot: makeKnot(), text: null };
+
+/* ---------- simulation materials ---------- */
+const shockU = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, -99));
+const shockS = new Array(8).fill(0);
+const simU = () => ({
+  tPos: { value: null }, tVel: { value: null }, tTarget: { value: targets.armillary },
+  uTime: { value: 0 }, uDt: { value: 0.016 }, uDisk: { value: 1 }, uNeb: { value: 0 }, uForm: { value: 0 }, uBill: { value: 0 }, uBillScale: { value: 1 },
+  uKick: { value: 0 }, uBass: { value: 0 }, uEnergy: { value: .3 }, uRot: { value: 0 }, uGM: { value: GM }, uHorizon: { value: 1.05 },
+  uShock: { value: shockU }, uShockS: { value: shockS }, uWell: { value: new THREE.Vector4() },
+  uCamR: { value: new THREE.Vector3() }, uCamU: { value: new THREE.Vector3() }, uCamB: { value: new THREE.Vector3() }
+});
+const velMat = mat(VEL_FS, simU());
+const posMat = mat(POS_FS, simU());
+// share the same uniform objects (except textures) so one write updates both passes
+for (const k in velMat.uniforms) if (!['tPos', 'tVel'].includes(k)) posMat.uniforms[k] = velMat.uniforms[k];
+const SU = velMat.uniforms;
+
+/* ---------- particles ---------- */
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 500);
+const ptsGeo = new THREE.BufferGeometry();
+{
+  const a = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { a[i * 3] = ((i % SIM) + .5) / SIM; a[i * 3 + 1] = (Math.floor(i / SIM) + .5) / SIM; a[i * 3 + 2] = rnd(); }
+  ptsGeo.setAttribute('position', new THREE.BufferAttribute(a, 3));
+}
+const ptsMat = new THREE.RawShaderMaterial({
+  vertexShader: PT_VS, fragmentShader: PT_FS, glslVersion: THREE.GLSL3,
+  uniforms: {
+    tPos: { value: null }, tVel: { value: null }, uCamPos: { value: camera.position }, uSize: { value: 40 }, uSide: { value: 1 }, uBhZ: { value: -25 },
+    uInt: { value: 0.065 * Math.sqrt(262144 / N) }, uDoppler: { value: 1 }, uTime: { value: 0 }, uHigh: { value: 0 }, uNeb: { value: 0 }, uForm: { value: 0 },
+    uKick: { value: 0 }, uBill: { value: 0 }, uTint: { value: new THREE.Vector3(1, 1, 1) }
+  },
+  transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending
+});
+const points = new THREE.Points(ptsGeo, ptsMat);
+points.frustumCulled = false;
+const ptsScene = new THREE.Scene(); ptsScene.add(points);
+
+/* ---------- screen targets, lens, bloom ---------- */
+const specData = new Uint8Array(64);
+const specTex = new THREE.DataTexture(specData, 64, 1, THREE.RedFormat, THREE.UnsignedByteType);
+specTex.minFilter = specTex.magFilter = THREE.LinearFilter; specTex.needsUpdate = true;
+const HF = THREE.HalfFloatType, LIN = THREE.LinearFilter;
+let backRT, frontRT, sceneRT, down = [], up = [];
+const lensMat = mat(LENS_FS, {
+  tBack: { value: null }, tFront: { value: null }, tSpec: { value: specTex }, uC: { value: new THREE.Vector2(.5, .5) }, uAspect: { value: 1 },
+  uShadow: { value: .1 }, uReDisk: { value: .12 }, uReStar: { value: .25 }, uKick: { value: 0 }, uTime: { value: 0 }, uTanY: { value: 1 },
+  uCamR: { value: new THREE.Vector3() }, uCamU: { value: new THREE.Vector3() }, uCamF: { value: new THREE.Vector3() }, uRing: { value: new THREE.Vector3(1.4, .95, .6) }
+});
+const downMat = mat(DOWN_FS, { tSrc: { value: null }, uTx: { value: new THREE.Vector2() }, uKaris: { value: 0 } });
+const upMat = mat(UP_FS, { tSmall: { value: null }, tCur: { value: null }, uTx: { value: new THREE.Vector2() }, uR: { value: 1 } });
+const finalMat = mat(FINAL_FS, { tScene: { value: null }, tBloom: { value: null }, uBloom: { value: .9 }, uExpo: { value: 1 }, uTime: { value: 0 }, uCA: { value: .004 }, uAspect: { value: 1 } });
+let W = 1, Hh = 1, baseDist = 27, tDist = 27;
+function resize() {
+  W = innerWidth; Hh = innerHeight;
+  renderer.setPixelRatio(DPR); renderer.setSize(W, Hh, false);
+  const w = Math.max(2, Math.floor(W * DPR)), h = Math.max(2, Math.floor(Hh * DPR));
+  [backRT, frontRT, sceneRT, ...down, ...up].forEach(t => t && t.dispose());
+  backRT = rt(w, h, HF, LIN); frontRT = rt(w, h, HF, LIN); sceneRT = rt(w, h, HF, LIN);
+  down = []; up = [];
+  let bw = w >> 1, bh = h >> 1;
+  for (let i = 0; i < 6 && bw > 4 && bh > 4; i++) { down.push(rt(bw, bh, HF, LIN)); bw >>= 1; bh >>= 1; }
+  for (let i = 0; i < down.length - 1; i++) up.push(rt(down[i].width, down[i].height, HF, LIN));
+  camera.aspect = W / Hh; camera.updateProjectionMatrix();
+  baseDist = 27 / THREE.MathUtils.clamp(camera.aspect / 1.15, .5, 1); tDist = baseDist;
+  ptsMat.uniforms.uSize.value = 34 * DPR * (Hh / 900) * (SIM === 256 ? 1.25 : 1);
+}
+addEventListener('resize', resize); resize();
+
+function bloom() {
+  let src = sceneRT;
+  down.forEach((t, i) => {
+    downMat.uniforms.tSrc.value = src.texture; downMat.uniforms.uTx.value.set(1 / src.width, 1 / src.height); downMat.uniforms.uKaris.value = i === 0 ? 1 : 0;
+    pass(downMat, t); src = t;
+  });
+  let small = down[down.length - 1];
+  for (let i = down.length - 2; i >= 0; i--) {
+    upMat.uniforms.tSmall.value = small.texture; upMat.uniforms.tCur.value = down[i].texture;
+    upMat.uniforms.uTx.value.set(1 / small.width, 1 / small.height); upMat.uniforms.uR.value = 1;
+    pass(upMat, up[i]); small = up[i];
+  }
+  return small;
+}
+
+/* ================================================================
+   Audio: WebAssembly synth in an AudioWorklet
+   ================================================================ */
+const wasmBytes = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+let wasmModule = null;
+const wasmReady = WebAssembly.compile(wasmBytes).then(m => (wasmModule = m));
+const CHORDS = ['Dm9', 'B♭maj9♯11', 'Fmaj9', 'C(add9)/E', 'Gm9', 'Am11', 'Cmaj9'];
+const queue = []; // {at, ev, lv}
+let ctx = null, node = null, gain = null, analyser = null, fftBuf = null, mode = 'silent', soundOn = false;
+let lastLv = new Float32Array(12);
+
+/* silent engine on the main thread: identical music logic drives visuals before sound is enabled */
+let mainX = null, mainBlocks = 0, mainT0 = 0, mainSR = 48000;
+function startMain() {
+  mainX = new WebAssembly.Instance(wasmModule, {}).exports;
+  mainX.init(mainSR, (Math.random() * 4e9) >>> 0); mainX.set_scene(sceneIdx);
+  mainBlocks = 0; mainT0 = performance.now();
+}
+function pumpMain(now) {
+  if (!mainX) return;
+  const want = Math.floor((now - mainT0) / 1000 * mainSR / 128);
+  let n = Math.min(want - mainBlocks, 60);
+  if (want - mainBlocks > 600) mainBlocks = want - 60; // tab was hidden: skip ahead
+  for (; n > 0; n--) {
+    mainX.process(); mainBlocks++;
+    const c = mainX.ev_count();
+    if (c) { const ev = new Float32Array(mainX.memory.buffer, mainX.ev_ptr(), c * 3).slice(); mainX.ev_clear(); applyEvents(ev); }
+  }
+  lastLv = new Float32Array(mainX.memory.buffer, mainX.levels_ptr(), 12).slice();
+}
+const PROC = `
+class EH extends AudioWorkletProcessor{
+  constructor(o){super();
+    const m=new WebAssembly.Module(o.processorOptions.bytes);
+    this.x=new WebAssembly.Instance(m,{}).exports;this.x.init(sampleRate,o.processorOptions.seed);this.x.set_scene(o.processorOptions.scene);this.n=0;
+    this.port.onmessage=e=>{const d=e.data,x=this.x;
+      if(d.t==='scene')x.set_scene(d.v);else if(d.t==='touch')x.touch(d.deg,d.vel,d.pan);else if(d.t==='strike')x.strike(d.v);};
+  }
+  process(i,o){const x=this.x,out=o[0];
+    x.process();const b=x.memory.buffer;
+    out[0].set(new Float32Array(b,x.out_l(),128));if(out[1])out[1].set(new Float32Array(b,x.out_r(),128));
+    const c=x.ev_count();
+    if(c||(++this.n&3)===0){
+      const ev=c?new Float32Array(b,x.ev_ptr(),c*3).slice():null;x.ev_clear();
+      this.port.postMessage({ev,lv:new Float32Array(b,x.levels_ptr(),12).slice(),t:currentTime});
+    }
+    return true;}
+}
+registerProcessor('eh-dsp',EH);`;
+
+async function startAudio() {
+  if (ctx) { await ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  gain = ctx.createGain(); gain.gain.value = 0;
+  analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = .78;
+  fftBuf = new Uint8Array(analyser.frequencyBinCount);
+  gain.connect(analyser); analyser.connect(ctx.destination);
+  const seed = (Math.random() * 4e9) >>> 0;
+  await wasmReady;
+  try {
+    const url = URL.createObjectURL(new Blob([PROC], { type: 'application/javascript' }));
+    await ctx.audioWorklet.addModule(url);
+    node = new AudioWorkletNode(ctx, 'eh-dsp', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { bytes: wasmBytes.buffer.slice(0), seed, scene: sceneIdx } });
+    node.port.onmessage = e => { queue.push({ at: e.data.t, ev: e.data.ev, lv: e.data.lv }); if (queue.length > 400) queue.splice(0, queue.length - 400); };
+    mode = 'worklet';
+  } catch (err) {
+    console.warn('AudioWorklet unavailable, using ScriptProcessor:', err && err.message);
+    // fallback: same wasm, main-thread ScriptProcessor
+    const x = new WebAssembly.Instance(wasmModule, {}).exports; x.init(ctx.sampleRate, seed); x.set_scene(sceneIdx);
+    node = ctx.createScriptProcessor(1024, 0, 2);
+    node.onaudioprocess = e => {
+      const L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1);
+      for (let o = 0; o < 1024; o += 128) {
+        x.process(); const b = x.memory.buffer;
+        L.set(new Float32Array(b, x.out_l(), 128), o); R.set(new Float32Array(b, x.out_r(), 128), o);
+        const c = x.ev_count(), t = e.playbackTime + o / ctx.sampleRate;
+        queue.push({ at: t, ev: c ? new Float32Array(b, x.ev_ptr(), c * 3).slice() : null, lv: new Float32Array(b, x.levels_ptr(), 12).slice() }); if (queue.length > 400) queue.splice(0, queue.length - 400);
+        x.ev_clear();
+      }
+    };
+    node.port = { postMessage: d => { if (d.t === 'scene') x.set_scene(d.v); else if (d.t === 'touch') x.touch(d.deg, d.vel, d.pan); else if (d.t === 'strike') x.strike(d.v); } };
+    mode = 'script';
+  }
+  node.connect(gain);
+  mainX = null; // hand the score over to the audio thread
+  await ctx.resume();
+}
+function heardTime() {
+  if (!ctx) return 0;
+  const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+  if (ts && ts.contextTime > 0) return ts.contextTime;
+  return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0.03);
+}
+function setSound(on) {
+  soundOn = on;
+  const b = $('soundBtn'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Sound on' : 'Sound off';
+  if (gain) gain.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.25);
+}
+const send = msg => { if (node) node.port.postMessage(msg); else if (mainX) { if (msg.t === 'scene') mainX.set_scene(msg.v); else if (msg.t === 'touch') mainX.touch(msg.deg, msg.vel, msg.pan); else if (msg.t === 'strike') mainX.strike(msg.v); } };
+
+/* ================================================================
+   Events → physics
+   ================================================================ */
+let shockI = 0, tNow = 0, chordIdx = -1, chordTint = new THREE.Vector3(1, 1, 1), voices = 0;
+const TINTS = [[1, .98, .95], [1.05, .93, .9], [1, 1, .98], [.95, .98, 1.06], [1.04, .95, .98], [.96, 1, 1.04], [1.02, 1, .96]];
+function shock(pos, s) {
+  shockU[shockI].set(pos.x, pos.y, pos.z, tNow); shockS[shockI] = s; shockI = (shockI + 1) % 8;
+}
+const tmpV = new THREE.Vector3();
+function applyEvents(ev) {
+  if (!ev) return;
+  for (let i = 0; i < ev.length; i += 3) {
+    const type = ev[i], note = ev[i + 1], vel = ev[i + 2];
+    if (type === 3) { // bell: a ripple from a point on the disk, angle set by pitch class
+      const a = (note % 12) / 12 * Math.PI * 2 + tNow * .1, r = 5 + (note - 72) / 24 * 5;
+      shock(tmpV.set(Math.cos(a) * r, 0, Math.sin(a) * r), .55 + vel * 2);
+    } else if (type === 2 && Math.random() < .45) {
+      const a = (note % 12) / 12 * Math.PI * 2, r = 3 + (note - 55) / 36 * 9;
+      shock(tmpV.set(Math.cos(a) * r, 0, Math.sin(a) * r), .18);
+    } else if (type === 6) {
+      chordIdx = note | 0;
+      $('chord').textContent = CHORDS[chordIdx] || '';
+      const t = TINTS[chordIdx] || [1, 1, 1]; chordTint.set(t[0], t[1], t[2]);
+    }
+  }
+}
+function drainQueue() {
+  if (!ctx || mode === 'silent') return;
+  const h = heardTime();
+  while (queue.length && (queue[0].at <= h || queue.length > 400)) {
+    const m = queue.shift(); applyEvents(m.ev); if (m.lv) lastLv = m.lv;
+  }
+}
+
+/* ================================================================
+   Scenes
+   ================================================================ */
+const SCENES = [
+  { name: 'Accretion', disk: 1, neb: 0, form: 0, bill: 0 },
+  { name: 'Nebula', disk: 0, neb: 1, form: 0, bill: 0 },
+  { name: 'Armillary', disk: 0, neb: 0, form: 1, bill: 0, target: 'armillary' },
+  { name: 'Knot', disk: 0, neb: 0, form: 1, bill: 0, target: 'knot' },
+  { name: 'Words', disk: 0, neb: 0, form: 1, bill: 1, target: 'text' }
+];
+let sceneIdx = 0, sceneT = 0, auto = true, lastUser = -1e9;
+const W8 = { disk: 1, neb: 0, form: 0, bill: 0 };
+const sceneBox = $('scenes');
+sceneBox.innerHTML = SCENES.map((s, i) => `<button data-i="${i}" aria-pressed="${i === 0}"><span class="k">${i + 1}</span>${s.name}</button>`).join('');
+sceneBox.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setScene(+b.dataset.i); userActed(); } });
+let currentText = 'event horizon';
+function setScene(i) {
+  sceneIdx = (i + SCENES.length) % SCENES.length; sceneT = 0;
+  const s = SCENES[sceneIdx];
+  if (s.target === 'text' && !targets.text) targets.text = makeText(currentText);
+  if (s.target) SU.tTarget.value = targets[s.target];
+  if (s.target === 'text') SU.uBillScale.value = THREE.MathUtils.clamp(visibleWidth() * .72 / textWidth, .3, 2.6);
+  [...sceneBox.children].forEach((b, k) => b.setAttribute('aria-pressed', k === sceneIdx));
+  send({ t: 'scene', v: sceneIdx });
+  if (sceneIdx === 0) shock(tmpV.set(0, 0, 0), 1.2);
+}
+function visibleWidth() { return 2 * camDist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect; }
+function userActed() { lastUser = tNow; }
+$('autoBtn').onclick = () => { auto = !auto; $('autoBtn').setAttribute('aria-pressed', auto); };
+$('wordForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('word').value.trim(); if (!v) return;
+  currentText = v; if (targets.text) targets.text.dispose(); targets.text = makeText(v);
+  setScene(4); userActed(); $('word').blur();
+  send({ t: 'strike', v: 1 });
+});
+
+/* ================================================================
+   Camera & input
+   ================================================================ */
+let camAz = 0.6, camEl = 0.2, camDist = baseDist, tAz = camAz, tEl = camEl;
+const camR = new THREE.Vector3(), camU = new THREE.Vector3(), camB = new THREE.Vector3(), camF = new THREE.Vector3();
+function updateCamera(dt) {
+  if (!dragging) tAz += dt * (reduceMotion ? .006 : .028);
+  const k = 1 - Math.exp(-dt * 4);
+  camAz += (tAz - camAz) * k; camEl += (tEl - camEl) * k; camDist += (tDist - camDist) * k;
+  camera.position.set(Math.cos(camAz) * Math.cos(camEl) * camDist, Math.sin(camEl) * camDist, Math.sin(camAz) * Math.cos(camEl) * camDist);
+  camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+  const e = camera.matrixWorld.elements;
+  camR.set(e[0], e[1], e[2]); camU.set(e[4], e[5], e[6]); camB.set(e[8], e[9], e[10]); camF.copy(camB).negate();
+}
+function rayHit(cx, cy) { // point on the plane through the black hole facing the camera
+  const ty = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const nx = cx / W * 2 - 1, ny = -(cy / Hh * 2 - 1);
+  const d = camF.clone().addScaledVector(camR, nx * ty * camera.aspect).addScaledVector(camU, ny * ty).normalize();
+  const t = -camera.position.dot(camF) / d.dot(camF);
+  return camera.position.clone().addScaledVector(d, t);
+}
+const ptrs = new Map();
+let dragging = false, downInfo = null, wellOn = false, wellPos = new THREE.Vector3(), holdTimer = 0, pinch0 = 0;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); clearTimeout(holdTimer); downInfo = null; return; }
+  downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => { if (downInfo && !downInfo.moved) { wellOn = true; wellPos.copy(rayHit(e.clientX, e.clientY)); canvas.style.cursor = 'grabbing'; } }, 260);
+  userActed();
+});
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) tDist = THREE.MathUtils.clamp(tDist * pinch0 / d, 12, 90); pinch0 = d; return; }
+  if (wellOn) { wellPos.copy(rayHit(e.clientX, e.clientY)); return; }
+  if (downInfo && Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y) > 6) { downInfo.moved = true; dragging = true; clearTimeout(holdTimer); }
+  if (dragging) { tAz += dx * .006; tEl = THREE.MathUtils.clamp(tEl + dy * .005, -1.35, 1.35); }
+});
+function endPtr(e) {
+  ptrs.delete(e.pointerId); clearTimeout(holdTimer);
+  if (wellOn) { // release: burst
+    wellOn = false; canvas.style.cursor = 'crosshair';
+    shock(wellPos, 2.2); send({ t: 'strike', v: 1 }); send({ t: 'touch', deg: 3, vel: .9, pan: 0 });
+  } else if (downInfo && !downInfo.moved && e.type === 'pointerup') {
+    const deg = Math.round(e.clientX / W * 13) + 2, pan = e.clientX / W * 2 - 1;
+    send({ t: 'touch', deg, vel: .85, pan });
+    shock(rayHit(e.clientX, e.clientY), 1.1);
+  }
+  downInfo = null; if (ptrs.size === 0) dragging = false;
+}
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => { e.preventDefault(); tDist = THREE.MathUtils.clamp(tDist * Math.exp(e.deltaY * .001), 12, 90); userActed(); }, { passive: false });
+const KEYS = 'asdfghjkl;\'';
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k >= '1' && k <= '5') { setScene(+k - 1); userActed(); }
+  else if (KEYS.includes(k)) {
+    const i = KEYS.indexOf(k); send({ t: 'touch', deg: i + 4, vel: .8, pan: i / 10 * 2 - 1 });
+    const a = i / 11 * Math.PI * 2; shock(tmpV.set(Math.cos(a) * 6, 0, Math.sin(a) * 6), .9); userActed();
+  } else if (k === ' ') { e.preventDefault(); send({ t: 'strike', v: 1 }); }
+  else if (k === 'm') $('soundBtn').click();
+});
+
+/* ---------- gate & buttons ---------- */
+async function begin(withSound) {
+  $('gate').classList.add('gone');
+  if (withSound) {
+    try { await startAudio(); setSound(true); } catch (err) { console.warn(err); }
+  }
+}
+$('goBtn').onclick = () => begin(true);
+$('quietBtn').onclick = () => begin(false);
+$('soundBtn').onclick = async () => { if (!ctx) { $('gate').classList.add('gone'); await startAudio(); setSound(true); } else setSound(!soundOn); };
+$('infoBtn').onclick = () => { const o = $('info').classList.toggle('open'); $('infoBtn').setAttribute('aria-expanded', o); };
+document.fonts && document.fonts.load('italic 500 64px "Cormorant Garamond"').then(() => { if (targets.text) { targets.text.dispose(); targets.text = makeText(currentText); if (sceneIdx === 4) { SU.tTarget.value = targets.text; SU.uBillScale.value = THREE.MathUtils.clamp(visibleWidth() * .72 / textWidth, .3, 2.6); } } });
+
+/* ================================================================
+   Frame loop
+   ================================================================ */
+const specCanvas = $('spec'), sg = specCanvas.getContext('2d');
+let ping = 0, last = performance.now(), fpsAcc = 0, fpsN = 0, fps = 60, kickV = 0, bassV = 0, highV = 0, rot = 0, slowFrames = 0, frameNo = 0;
+const t0 = performance.now();
+wasmReady.then(() => { if (!node) startMain(); });
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dtRaw = Math.min((now - last) / 1000, 0.1); last = now;
+  const dt = Math.min(dtRaw, 1 / 30);
+  tNow = (now - t0) / 1000; frameNo++;
+  fpsAcc += dtRaw; fpsN++; if (fpsAcc > .5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
+  if (frameNo > 30 && frameNo < 400 && dtRaw > 1 / 38) { if (++slowFrames > 90 && DPR > 1) { DPR = 1; resize(); slowFrames = -1e9; } }
+
+  /* music → state */
+  if (mainX) pumpMain(now); else drainQueue();
+  const lv = lastLv;
+  kickV = Math.max(lv[0], kickV * Math.exp(-dt * 7));
+  bassV += (lv[2] * 1.8 - bassV) * Math.min(1, dt * 6);
+  voices = lv[10] | 0;
+  if (chordIdx < 0 && lv[8] >= 0) { chordIdx = lv[7] | 0; $('chord').textContent = CHORDS[chordIdx]; }
+  let high = 0;
+  if (analyser && soundOn) {
+    analyser.getByteFrequencyData(fftBuf);
+    const n = fftBuf.length;
+    for (let i = 0; i < 64; i++) { // log-spaced bins 40 Hz – 14 kHz
+      const f0 = 40 * Math.pow(350, i / 64), f1 = 40 * Math.pow(350, (i + 1) / 64);
+      const b0 = Math.floor(f0 / (ctx.sampleRate / 2) * n), b1 = Math.max(b0 + 1, Math.floor(f1 / (ctx.sampleRate / 2) * n));
+      let m = 0; for (let b = b0; b < b1 && b < n; b++) m = Math.max(m, fftBuf[b]);
+      specData[i] = m;
+      if (i > 40) high += m / 255 / 24;
+    }
+  } else { // silent: synthesize a spectrum-like ring from the engine's own levels
+    for (let i = 0; i < 64; i++) {
+      const x = i / 64;
+      const v = lv[0] * Math.exp(-x * 14) * 1.2 + lv[2] * 1.5 * Math.exp(-Math.abs(x - .15) * 12) + lv[1] * 3 * Math.exp(-Math.abs(x - .38) * 6) * (.7 + .3 * Math.sin(i * 1.7 + tNow * 2))
+        + lv[3] * 3 * Math.exp(-Math.abs(x - .55) * 8) + (lv[4] + lv[5]) * 4 * Math.exp(-Math.abs(x - .72) * 7);
+      specData[i] = Math.min(255, v * 255);
+    }
+    high = (lv[4] + lv[5] + lv[3]) * 2;
+  }
+  specTex.needsUpdate = true;
+  highV += (Math.min(1, high) - highV) * Math.min(1, dt * 8);
+
+  /* scene blending & auto-advance */
+  sceneT += dt;
+  if (auto && sceneT > 30 && tNow - lastUser > 45) setScene(sceneIdx + 1);
+  const S = SCENES[sceneIdx], kb = 1 - Math.exp(-dt * 1.1);
+  for (const key of ['disk', 'neb', 'form', 'bill']) W8[key] += (S[key] - W8[key]) * kb;
+  rot += dt * (.12 + lv[6] * .15);
+
+  updateCamera(dt);
+
+  /* simulation */
+  SU.uTime.value = tNow; SU.uDt.value = dt;
+  SU.uDisk.value = W8.disk; SU.uNeb.value = W8.neb; SU.uForm.value = W8.form; SU.uBill.value = W8.bill;
+  SU.uKick.value = kickV; SU.uBass.value = bassV; SU.uEnergy.value = lv[6] || .3; SU.uRot.value = rot;
+  SU.uCamR.value.copy(camR); SU.uCamU.value.copy(camU); SU.uCamB.value.copy(camB);
+  if (wellOn) SU.uWell.value.set(wellPos.x, wellPos.y, wellPos.z, 1); else SU.uWell.value.w = 0;
+  const a = ping, b = 1 - ping;
+  velMat.uniforms.tPos.value = posRT[a].texture; velMat.uniforms.tVel.value = velRT[a].texture; pass(velMat, velRT[b]);
+  posMat.uniforms.tPos.value = posRT[a].texture; posMat.uniforms.tVel.value = velRT[b].texture; pass(posMat, posRT[b]);
+  ping = b;
+
+  /* particles: far half (to be lensed) and near half */
+  const bhView = tmpV.set(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
+  const PU = ptsMat.uniforms;
+  PU.tPos.value = posRT[b].texture; PU.tVel.value = velRT[b].texture; PU.uBhZ.value = bhView.z;
+  PU.uTime.value = tNow; PU.uHigh.value = highV; PU.uNeb.value = W8.neb; PU.uForm.value = W8.form; PU.uDoppler.value = W8.disk; PU.uKick.value = kickV; PU.uBill.value = W8.bill;
+  PU.uTint.value.lerp(chordTint, Math.min(1, dt * .8));
+  PU.uSide.value = 1; renderer.setRenderTarget(backRT); renderer.render(ptsScene, camera);
+  PU.uSide.value = 0; renderer.setRenderTarget(frontRT); renderer.render(ptsScene, camera);
+
+  /* lensing */
+  const ndc = tmpV.set(0, 0, 0).project(camera);
+  const L = lensMat.uniforms, tanY = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const toUv = ang => ang / tanY * .5; // small-angle radians → uv-height units
+  const D = camera.position.length();
+  L.uC.value.set(ndc.x * .5 + .5, ndc.y * .5 + .5); L.uAspect.value = camera.aspect; L.uTanY.value = tanY;
+  L.uShadow.value = toUv(2.6 / D);
+  L.uReDisk.value = toUv(Math.sqrt(2 * 6 / (D * (D + 6)))) * (1 + kickV * .05);
+  L.uReStar.value = toUv(Math.sqrt(2 / D)) * (1 + kickV * .05);
+  L.uKick.value = kickV; L.uTime.value = tNow;
+  L.uCamR.value.copy(camR); L.uCamU.value.copy(camU); L.uCamF.value.copy(camF);
+  L.tBack.value = backRT.texture; L.tFront.value = frontRT.texture;
+  pass(lensMat, sceneRT);
+
+  /* bloom & output */
+  const bl = bloom();
+  const F = finalMat.uniforms;
+  F.tScene.value = sceneRT.texture; F.tBloom.value = bl.texture; F.uTime.value = tNow; F.uAspect.value = camera.aspect;
+  F.uBloom.value = .32 + kickV * .35 + highV * .15; F.uExpo.value = 1.05 + kickV * .25; F.uCA.value = .0025 + kickV * .004;
+  pass(finalMat, null);
+
+  /* HUD */
+  if ((frameNo & 3) === 0) {
+    const w = specCanvas.width, h = specCanvas.height; sg.clearRect(0, 0, w, h);
+    const bw = w / 48;
+    for (let i = 0; i < 48; i++) {
+      const v = specData[Math.floor(i * 64 / 48)] / 255, bh = Math.max(2, v * v * h);
+      sg.fillStyle = `rgba(${200 + v * 55 | 0},${190 + v * 30 | 0},${230 - v * 80 | 0},${.35 + v * .65})`;
+      sg.fillRect(i * bw + 1, h - bh, bw - 2, bh);
+    }
+    $('tele1').textContent = `${N.toLocaleString('en-US')} particles · ${fps.toFixed(0)} fps`;
+    $('tele2').textContent = `${mode === 'worklet' ? 'WebAssembly in AudioWorklet' : mode === 'script' ? 'WebAssembly (script processor)' : 'WebAssembly score, silent'} · ${voices} voices`;
+  }
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
