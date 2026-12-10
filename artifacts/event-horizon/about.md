@@ -34,4 +34,5 @@ The lensing is an approximation done on the screen. Particles behind the hole's 
 
 - It needs WebGL 2; without it the page says so. It loads three.js 0.149 from jsDelivr and fonts from Google Fonts, and makes no other requests.
 - With reduced motion set in your system, the camera drifts much more slowly.
+- This copy fixes the **M** key. After **Watch silently** the sound had not been set up, so **M** did nothing; it now does what the **Sound off** button does, starting the sound the first time.
 - Pocket Black Hole, on the Simulations shelf, traces the light around a black hole properly, ray by ray. This piece takes the faster screen-space shortcut so the particles and music can run alongside it.

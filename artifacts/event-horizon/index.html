@@ -790,7 +790,7 @@ addEventListener('keydown', e => {
     const i = KEYS.indexOf(k); send({ t: 'touch', deg: i + 4, vel: .8, pan: i / 10 * 2 - 1 });
     const a = i / 11 * Math.PI * 2; shock(tmpV.set(Math.cos(a) * 6, 0, Math.sin(a) * 6), .9); userActed();
   } else if (k === ' ') { e.preventDefault(); send({ t: 'strike', v: 1 }); }
-  else if (k === 'm') { if (ctx) setSound(!soundOn); }
+  else if (k === 'm') $('soundBtn').click();
 });
 
 /* ---------- gate & buttons ---------- */
