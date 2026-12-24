@@ -392,9 +392,10 @@ function start() {
   // ---- fingers ----
   const at = e => [e.clientX / V.s + V.x, e.clientY / V.s + V.y]; const on = (x, y) => k.K && x > -1.2 && x < V.C + 1.2 && y > -1.2 && y < hem() + .6 && !!k.leg(x, y);
   cv.addEventListener('pointerdown', e => { if (e.button || S.mode !== 'idle' || (held && held.t !== 'tug')) return; const p = at(e); noise.wake(); cv.setPointerCapture(e.pointerId); S.wake = 30;
-    const db = Math.hypot(p[0] - ball.x, p[1] - ball.y); if (!on(...p) || db < Math.max(3.2, ball.R + 1)) { held = { id: e.pointerId, t: 'pull', x: p[0], y: p[1], dx: ball.x - p[0], dy: ball.y - p[1], far: db > ball.R + 5 }; S.rate = 14; k.snags.forEach(s => s.to = null); return; }
-    if (S.page === 0) { S.nudge = 1; const g = k.grab(...p); held = { id: e.pointerId, t: 'tug', g: [[e.pointerId, g]], p }; return; }
-    if (S.tool === 'tug') { const g = k.grab(...p, V.tall ? 1.9 : 1.7); if (held) held.g.push([e.pointerId, g]); else held = { id: e.pointerId, t: 'tug', g: [[e.pointerId, g]], p }; }
+    const db = Math.hypot(p[0] - ball.x, p[1] - ball.y), loose = !on(...p) || db < Math.max(3.2, ball.R + 1), tugs = S.page === 0 || S.tool === 'tug';
+    if (held && (loose || !tugs)) return; // a second finger may only join a tug
+    if (loose) { held = { id: e.pointerId, t: 'pull', x: p[0], y: p[1], dx: ball.x - p[0], dy: ball.y - p[1], far: db > ball.R + 5 }; S.rate = 14; k.snags.forEach(s => s.to = null); return; }
+    if (tugs) { const g = k.grab(...p, V.tall ? 1.9 : 1.7); if (held) held.g.push([e.pointerId, g]); else held = { id: e.pointerId, t: 'tug', g: [[e.pointerId, g]], p }; }
     else if (S.tool === 'snag') { const s = k.snag(...p); if (s) { held = { id: e.pointerId, t: 'snag', s }; s.to = [p[0], p[1], 2.4]; } }
     else if (S.tool === 'drop') { const l = k.leg(...p); if (l) { const c = Math.max(1, Math.min(V.C - 2, l.i % V.C)), r = l.i / V.C | 0; ladders = ladders.filter(d => d.c !== c); ladders.push({ c, to: Math.max(1, r), t: 0 }); st.since = 0; } }
     else if (S.tool === 'mend') held = { id: e.pointerId, t: 'mend', p }; });
