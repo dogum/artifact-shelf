@@ -1016,7 +1016,7 @@ let rt = 0;
 const out = (k, v) => $$(`[data-out=${k}]`).forEach(e => { if (e.textContent !== v) e.textContent = v; }), bar = (k, v) => $$(`[data-bar=${k}]`).forEach(e => e.style.width = clamp(v, 0, 1) * 100 + '%');
 function readouts(dt) {
   const l = fl.light, L = l.L * app.gain; app.sL = (app.sL || 0) + (L - (app.sL || 0)) * .08; app.sQ = (app.sQ || 0) + (l.Q - (app.sQ || 0)) * .08; app.sT = (app.sT || 0) + (l.tip - (app.sT || 0)) * .06;
-  if (app.sheet === 6) { app.hist.push([fl.time, L]); while (app.hist.length > 2 && fl.time - app.hist[0][0] > 3) app.hist.shift(); }
+  if (app.sheet === 6 && !(app.hist.length && app.hist[app.hist.length - 1][0] === fl.time)) { app.hist.push([fl.time, L]); while (app.hist.length > 2 && fl.time - app.hist[0][0] > 3) app.hist.shift(); }
   if ((rt += dt) < .1) return; rt = 0; const m = fl.wick.slice(0, fl.candles.length).reduce((a, w) => a + w.m, 0) * 1e6;
   out('m', m < .02 ? 'none' : m.toFixed(2) + ' mg/s'); bar('m', m / 2.4); out('m2', m.toFixed(2) + ' mg/s'); out('q2', app.sQ.toFixed(0) + ' W'); out('h2', app.lit ? (app.sT * 1e3).toFixed(0) + ' mm' : 'out');
   out('l', (app.sL / .30 * 100).toFixed(app.sL < .03 ? 1 : 0) + ' %'); bar('l', app.sL / .40); out('q', app.sQ.toFixed(0) + ' W'); bar('q', app.sQ / 104);
