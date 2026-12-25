@@ -298,7 +298,7 @@ const PAGES = [
 const S = { page: 0, beat: -1, q: 0, kind: 0, wet: 1, water: 1, text: 'Small Weather', motion: false };
 
 function start() {
-  const cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /shot/.test(location.hash) }); const fail = m => { $('first').textContent = m; $('first').hidden = false; B.classList.add('plain'); };
+  const cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /^#\d?shot/.test(location.hash) }); const fail = m => { $('first').textContent = m; $('first').hidden = false; B.classList.add('plain'); };
   if (!gl) return fail('This globe needs WebGL 2, and this browser doesn’t offer it.'); if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return fail('This graphics chip can’t draw the glass. Try another device.');
   const V = new View(gl, cv, NF), water = new Water(40, R - .8, (x, z) => land(x, z)), snow = new Snow(NF, water, land, lean, grip); let W = 0, H = 0, st, held = null, acc = 0, lit = true;
   const c = { R, M: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]), O: [0, 0, 0], ior: 1.333, wet: 1, time: 0, rise: 0, lampy: 1, key: [0, 1, 0], fill: [0, 1, 0], lp: new Float32Array(NL * 4), lc: new Float32Array(NL * 4), kind: 0, size: 1 }; lamps.slice(0, NL).forEach((l, i) => { c.lp.set([l[0], l[1], l[2], 0], i * 4); c.lc.set(l.slice(3, 7), i * 4); });
@@ -374,7 +374,7 @@ function start() {
   // #for=words engraves the plate and opens the last page; #2 opens the second
   const where = () => { const m = location.hash.match(/for=([^&]*)/), k = location.hash.match(/with=([0-3])/), n = parseInt(location.hash.slice(1)); if (k) setKind(+k[1]); if (m) { try { S.text = decodeURIComponent(m[1]).slice(0, 28); } catch (x) {} name.value = S.text; V.engrave(S.text || ' '); return PAGES.length - 1; } return n > 0 && n <= PAGES.length ? n - 1 : -1; }; addEventListener('hashchange', () => { const i = where(); if (i >= 0) { open(i); if (i === 3) toss(); } });
   name.value = S.text; st = fresh(); layout(); const w0 = where(); open(Math.max(0, w0)); snow.scatter(-30); for (let i = 0; i < 620; i++) { water.om = [0, 0, 0]; if (i % 2) water.step(1 / 30, [0, 0, 0], [0, -1, 0], 6); snow.step(1 / 40, [0, -1, 0], [0, 0, 0]); if (w0 !== 3 && i > 610) break; if (w0 === 3 && i > 60) break; } if (w0 !== 3) toss();
-  V.fresh = 1; draw(); B.classList.add('on'); window.globe = { S, V, c, water, snow, step, draw, open, toss, setKind, get M() { return M; }, set M(m) { M = m; }, get om() { return om; }, set om(o) { om = o; }, get st() { return st; }, get held() { return held; }, get lift() { return lift; }, felt, tilt, cv }; if (/hold/.test(location.hash)) return; requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  V.fresh = 1; draw(); B.classList.add('on'); window.globe = { S, V, c, water, snow, step, draw, open, toss, setKind, get M() { return M; }, set M(m) { M = m; }, get om() { return om; }, set om(o) { om = o; }, get st() { return st; }, get held() { return held; }, get lift() { return lift; }, felt, tilt, cv }; if (/^#\d?(shot-)?hold$/.test(location.hash)) return; requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 }
 // ---- sound: a small music box in the stand. The comb is plucked, and the spring slowly runs down. ----
 // "Stille Nacht", Franz Xaver Gruber, 1818. Pitches from middle C, then lengths in quavers.
