@@ -279,7 +279,7 @@ const S = { page: 0, beat: -1, q: 0, D: NEAR, to: NEAR, rays: 0, show: 0, cut: f
 { const d = new Date(); if (d.getMonth() === 11 && d.getDate() > 23 && d.getDate() < 27) S.text = 'Merry Christmas'; }
 
 function start() {
-  const cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /shot/.test(location.hash) }); const fail = m => { $('first').textContent = m; $('first').hidden = false; B.classList.add('plain'); };
+  const cv = $('c'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /^#\d?shot/.test(location.hash) }); const fail = m => { $('first').textContent = m; $('first').hidden = false; B.classList.add('plain'); };
   if (!gl) return fail('This glass needs WebGL 2, and this browser doesn’t offer it.'); if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return fail('This graphics chip can’t gather the light. Try another device.');
   const V = new View(gl, cv, NX, NY, GW, GH), glass = new Pane(NX, NY, GW, GH), ids = new Uint8Array(NX * NY), lv = new Float32Array(AW * AH);
   let W = 0, H = 0, c = {}, P = [], st, held = null, art = null, work = 0, opt = null, live = false, slow = 1;
@@ -354,7 +354,7 @@ function start() {
   // #say=words opens the last page with those words, and #2 opens the second page, also when the page is already open
   const where = () => { const m = location.hash.match(/say=([^&]*)/), n = parseInt(location.hash.slice(1)); if (m) { try { S.text = decodeURIComponent(m[1]).slice(0, 48); } catch (x) {} box5.value = S.text; return PAGES.length - 1; } return n > 0 && n <= PAGES.length ? n - 1 : -1; }; addEventListener('hashchange', () => { const i = where(); if (i >= 0) open(i); }); $('cm').onclick = () => { S.to = FOCUS; };
   $('link').hidden = !/^https?:$/.test(location.protocol) || /claude/.test(location.hostname);
-  st = fresh(); layout(); open(Math.max(0, where())); S.D = S.to; while (work) grind(); draw(); B.classList.add('on'); window.sun = { S, V, c, glass, step, draw, open, slice, push, get P() { return P; }, get st() { return st; }, get work() { return work; }, get art() { return art; }, cv, home, scr, down }; if (/hold/.test(location.hash)) return; requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  st = fresh(); layout(); open(Math.max(0, where())); S.D = S.to; while (work) grind(); draw(); B.classList.add('on'); window.sun = { S, V, c, glass, step, draw, open, slice, push, get P() { return P; }, get st() { return st; }, get work() { return work; }, get art() { return art; }, cv, home, scr, down }; if (/^#\d?(shot-)?hold$/.test(location.hash)) return; requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 }
 // ---- sound: a pane of glass, struck. Small pieces ring higher. ----
 const chime = { on: false, wake() { if (this.on && this.x) this.x.resume(); }, toggle() { this.on = !this.on; if (this.on && !this.x) { const x = this.x = new (window.AudioContext || window.webkitAudioContext)(); this.out = x.createGain(); this.out.gain.value = .5; const d = x.createDynamicsCompressor(); this.out.connect(d); d.connect(x.destination); } if (this.on) { this.x.resume(); this.hit(.35, .8); } return this.on; },
