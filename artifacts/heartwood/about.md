@@ -19,7 +19,7 @@ An oak in a meadow, grown one year at a time from an acorn. Pick a year back to 
 - **While it grows,** drag to walk round the tree and pinch or scroll to come closer. **Pause** holds the season. **Skip to now** runs straight to today.
 - Tap the grass to plant another acorn, up to four trees in all. They compete for the light.
 - **Prune,** then swipe across a branch to cut it off. **Carve** cuts up to 14 characters into the bark, once the trunk is thick enough. The letters stay at the same height and widen with the trunk.
-- **Take a core** pulls out a thin strip of rings and leaves the tree standing. **Put it back** and **Grow on** carry on past today. **Saw it** fells the tree and shows the stump.
+- **Take a core** pulls out a thin strip of rings and leaves the tree standing. **Put it back** and **Grow on** carry on past today, in ordinary years, until you press **Stop here**. **Saw it** fells the tree and shows the stump.
 - **Tap a ring,** on the strip or the stump, for its width and that year's rain. Type in the box to pin a note to it. The left and right arrow keys step along the strip.
 - **Picture** opens an image of the tree, or of the stump with its notes, to save.
 
