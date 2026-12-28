@@ -15,6 +15,7 @@ import { parseFrontmatter } from './lib/frontmatter.mjs';
 import { renderMarkdown } from './lib/markdown.mjs';
 import { wrapFragment, formatBytes } from './lib/detect.mjs';
 import { xmlEsc, esc } from './lib/html.mjs';
+import { backlinkScript } from './lib/backlink.mjs';
 import { layout } from './templates/layout.mjs';
 import { homePage, itemPage, shelfPage, tagPage, aboutPage, randomPage, notFoundPage } from './templates/pages.mjs';
 
@@ -183,7 +184,7 @@ function injectPlay(source, it, L) {
     ? source.replace(/<head[^>]*>/i, (m) => `${m}\n${head}`)
     : source.replace(/<html[^>]*>/i, (m) => `${m}\n<head>${head}</head>`);
   if (config.backlink !== false && it.backlink !== false) {
-    const script = `<script>/* Artifact Shelf: a small way back when opened on its own */(function(){try{if(window.top!==window.self)return}catch(e){return}function m(){var h=document.createElement('div');h.style.cssText='position:fixed;left:12px;bottom:12px;z-index:2147483647';var r=h.attachShadow({mode:'open'});r.innerHTML='<style>:host{all:initial}div{display:flex;align-items:center;gap:2px;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:#FBF8F2;color:#1C1A16;border:1px solid rgba(0,0,0,.16);border-radius:999px;box-shadow:0 2px 12px rgba(0,0,0,.18);opacity:.9}a{color:inherit;text-decoration:none;padding:8px 6px 8px 11px}a b{color:#D4471C;font-weight:600}button{all:unset;cursor:pointer;color:#857D6F;padding:8px 10px 8px 4px}</style><div><a href="${back}" title="${esc(it.title)} on ${esc(config.title)}"><b>&#8598;</b> ${esc(config.title)}</a><button aria-label="Hide">&#215;</button></div>';r.querySelector('button').onclick=function(){h.remove()};document.body.appendChild(h)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',m);else m()})();</script>`;
+    const script = backlinkScript({ href: back, title: it.title, site: config.title });
     out = /<\/body>/i.test(out) ? out.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${script}\n</body>`) : out + script;
   }
   return out;

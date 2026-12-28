@@ -32,7 +32,8 @@ pages/contribute.md           Contribute page (how to send an artifact); built o
 CONTRIBUTING.md               the contributor guide; .github/ has issue forms, PR template, pr.yml
 shelf.config.json             title, url/base, author, shelves, projects (other repos)
 src/build.mjs                 the generator
-src/lib/                      frontmatter, markdown, detect (tech sniffing), collection (loading), html
+src/lib/                      frontmatter, markdown, detect (tech sniffing), collection (loading), html,
+                              backlink (the "Artifact Shelf" label on a piece opened on its own)
 src/templates/                layout.mjs, pages.mjs, parts.mjs (cards, tags, header, footer)
 src/assets/                   shelf.css (all styling, design tokens at the top), shelf.js, fonts
 tools/                        add, check, capture, serve, smoke

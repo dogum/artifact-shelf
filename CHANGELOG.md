@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Versions follow [semant
 - `.github/workflows/pr.yml` runs the check, takes missing posters, builds and smoke-tests every pull request (forks included) and uploads a portable preview of the site. It never deploys.
 
 ### Site
+- The "Artifact Shelf" label on a piece opened on its own finds a spot clear of the piece's buttons and words. On a phone it used to cover controls in 17 of the 43 pieces.
 - A link to an item page with a hash (`a/the-office/#goal-895`) passes the hash on to the piece in the stage, so links to a spot inside a piece open there. A hash that names something on the item page itself stays with the page.
 - Artifact pages let the stage's frame use the share sheet (`web-share`), so a piece's own Share button works on phones.
 - `detect.mjs` no longer counts a page's own `Chart` class as Chart.js (it now looks for a Chart.js script URL or `Chart.register`), and treats three.js r163 and later as needing WebGL2, so the stage note checks for the right context.
