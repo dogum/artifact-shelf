@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Versions follow [semant
 - `.github/workflows/pr.yml` runs the check, takes missing posters, builds and smoke-tests every pull request (forks included) and uploads a portable preview of the site. It never deploys.
 
 ### Site
+- The "Artifact Shelf" label on a piece opened on its own finds a spot clear of the piece's buttons and words. On a phone it used to cover controls in 17 of the 43 pieces.
 - The label on a contributed piece no longer carries the owner's "Made in conversation with Claude" line, and the index search finds pieces by contributor name.
 - The About and Contribute pages, the README and CONTRIBUTING.md no longer say that every piece is the owner's.
 - `detect.mjs` no longer takes another library's own `createRoot` method for React.
