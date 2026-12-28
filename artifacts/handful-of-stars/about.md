@@ -21,7 +21,7 @@ A firework shell lies open on a bench, and beyond it is a lake at night with hil
 - **Show** has an 80-second show, a rehearsal of midnight, and **Your words**, which writes up to 24 characters across the sky.
 - **Hold still** to slow time. **Drag** to walk around the lake and rise above it, and pinch or scroll to come closer.
 - **Picture** makes a two-second exposure to save. **Copy a link** shares whatever you sent up last, so a message can go up when someone opens it.
-- On New Year's Eve, a page left open counts down the last ten seconds and starts the show at midnight on your own clock.
+- On New Year's Eve, a page left open counts down the last ten seconds and starts the show at midnight on your own clock. If your phone was asleep for it, the new year goes up when you come back that day.
 - On a keyboard, space lights a shell and the arrow keys walk around.
 
 ## How it works
