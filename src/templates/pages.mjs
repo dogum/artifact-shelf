@@ -165,7 +165,7 @@ export function homePage(ctx, L) {
     <table class="index-table">
       <thead><tr><th scope="col">No.</th><th scope="col">Artifact</th><th scope="col">Shelf</th><th scope="col">Made of</th><th scope="col" class="num">Size</th><th scope="col" class="num">Made</th></tr></thead>
       <tbody>
-      ${listed.map((it) => html`<tr data-slug="${it.slug}" data-shelf="${it.shelf}" data-no="${it.no}" data-made="${it.made}" data-size="${it.tech.bytes}" data-title="${it.title.toLowerCase()}" data-search="${[it.title, it.summary, it.shelfInfo.name, ...it.tags, ...it.medium, ...it.tech.libraries].join(' ').toLowerCase()}" data-img="${L(ctx.media(it.slug).posterSmall || ctx.media(it.slug).poster || ctx.media(it.slug).placeholder)}" style="--hue:${it.shelfInfo.hue}">
+      ${listed.map((it) => html`<tr data-slug="${it.slug}" data-shelf="${it.shelf}" data-no="${it.no}" data-made="${it.made}" data-size="${it.tech.bytes}" data-title="${it.title.toLowerCase()}" data-search="${[it.title, it.summary, it.shelfInfo.name, ...it.tags, ...it.medium, ...it.tech.libraries, ...(it.guest ? [it.author.name] : [])].join(' ').toLowerCase()}" data-img="${L(ctx.media(it.slug).posterSmall || ctx.media(it.slug).poster || ctx.media(it.slug).placeholder)}" style="--hue:${it.shelfInfo.hue}">
         <td class="no">${pad(it.no)}</td>
         <td class="ttl"><a href="${L(`a/${it.slug}/`)}">${it.title}</a><span class="sum">${it.summary}</span></td>
         <td class="shf"><span class="hue-dot"></span>${it.shelfInfo.name}</td>
@@ -298,7 +298,7 @@ export function itemPage(ctx, L, it) {
           ${it.repoUrl ? html`<div><dt>Project</dt><dd><a href="${it.repoUrl}">${it.project ? it.project.name : it.repo}</a></dd></div>` : ''}
         </dl>
         <ul class="label-tags" role="list">${it.tags.map((t) => html`<li><a href="${L(`tag/${t}/`)}">#${t}</a></li>`)}</ul>
-        <p class="label-made">${config.madeWith}.</p>
+        ${it.guest ? '' : html`<p class="label-made">${config.madeWith}.</p>`}
       </div>
     </aside>
   </div>
