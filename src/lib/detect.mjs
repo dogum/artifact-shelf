@@ -9,7 +9,8 @@ const LIBS = [
   ['p5.js', /p5(?:\.min)?\.js|p5@\d|new p5\(/],
   ['D3', /d3(?:\.v\d)?(?:\.min)?\.js|\/d3@\d|\bd3\.(?:select|scale|geo)/],
   ['Tone.js', /Tone(?:\.min)?\.js|tone@\d|\bTone\.(?:Synth|start|Transport)/],
-  ['React', /react(?:-dom)?(?:\.production)?(?:\.min)?\.js|react@\d|React\.createElement|ReactDOM\.|createRoot\(/],
+  // A bare createRoot( call, not `static createRoot(` or `x.createRoot(`: other libraries have their own.
+  ['React', /react(?:-dom)?(?:\.production)?(?:\.min)?\.js|react@\d|React\.createElement|ReactDOM\.|(?<![.\w]|static )createRoot\(/],
   ['Pyodide', /pyodide/i],
   ['KaTeX', /katex(?:\.min)?\.(?:js|css)|katex@\d/],
   // A script URL or Chart.register, not `new Chart(`: pages often have a Chart class of their own.
