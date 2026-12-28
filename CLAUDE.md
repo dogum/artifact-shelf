@@ -69,6 +69,11 @@ skills/artifact-shelf/        the companion Claude skill ("shelve this"), shippe
   issue, set `author:` from the issue's Credit field and mention the issue in the PR.
   Review a contributed artifact like any other: run the privacy and `window.claude` checks,
   play it, then check the writeup against docs/WRITEUPS.md.
+- **Keep the README and changelog in step.** When a piece is shelved or renamed, add or change its line in
+  the README's "On the shelf" table (with "by Name" for a contributed one) and in CHANGELOG.md under
+  Unreleased. Contributors only touch their own two folders, so this is ours to do.
+- **Not everything here is Greg's.** Site copy shouldn't say every piece is Greg's or was made with
+  Claude. `madeWith` stays off the label of a piece with another `author:`.
 - **Writing voice:** plain and specific; see docs/WRITEUPS.md. No "it's not X, it's Y",
   no delve/seamless/stunning, no exclamation marks, no invented backstory.
 - **Look at it.** The owner is visual. After UI changes, take screenshots (desktop

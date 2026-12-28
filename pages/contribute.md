@@ -3,7 +3,7 @@ title: Put your own artifact on the shelf
 summary: Made a small interactive page that runs as one HTML file? Send it in and it gets a spot on a shelf, its own page and your name on it.
 ---
 
-Everything here so far is mine, but it doesn't have to stay that way. If you've made something that runs as a single HTML file (a simulation, an explainer, a toy, a game, a small tool), I'd like to see it, and it can stand on a shelf next to the rest with your name on its page.
+Most of the shelf is mine, and other people's work is welcome on it. The first piece from someone else was [WebGPU Storm Clouds](../a/webgpu-storm-clouds/) by Anriku. If you've made something that runs as a single HTML file (a simulation, an explainer, a toy, a game, a small tool), I'd like to see it, and it can stand on a shelf next to the rest with your name on its page.
 
 ## What fits
 

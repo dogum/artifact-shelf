@@ -1,6 +1,6 @@
 # Contributing to Artifact Shelf
 
-Everything on the shelf so far is mine, but it doesn't have to stay that way. If you've made a small interactive page (with Claude, another model or by hand) and it runs as a single HTML file, it can go on a shelf here with your name on it. Fixes and improvements to the site itself are welcome too.
+Most of the shelf is mine, and other people's work is welcome on it. If you've made a small interactive page (with Claude, another model or by hand) and it runs as a single HTML file, it can go on a shelf here with your name on it. Fixes and improvements to the site itself are welcome too.
 
 There are three ways in, from least to most git:
 

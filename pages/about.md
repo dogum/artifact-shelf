@@ -7,7 +7,9 @@ Artifact Shelf is a collection of small interactive things that run in a browser
 
 ## How they're made
 
-Every artifact here started as a conversation with Claude. I describe what I want, we go back and forth, and the result is one self-contained page: markup, styles and code in the same file, with an occasional library pulled from a public CDN. Some went through a dozen versions.
+My own pieces start as a conversation with Claude. I describe what I want, we go back and forth, and the result is one self-contained page: markup, styles and code in the same file, with an occasional library pulled from a public CDN. Some went through a dozen versions.
+
+Other people send pieces in too. Those have their maker's name on the page and can be made any way they like, as long as the result is one HTML file.
 
 Keeping each one to a single file is a deliberate constraint. It means an artifact can't quietly depend on a server that disappears, it can be read top to bottom by anyone curious about how it works, and it will still open in ten years.
 
@@ -22,6 +24,6 @@ Every artifact page has the same toolbar under the running piece:
 
 ## How the site works
 
-The site is generated from a folder of artifacts by one Node script with no dependencies. Each artifact lives in its own folder next to an `about.md` that holds its label and writeup. The script turns those into this site, plus a sitemap, an Atom feed, a JSON catalog and an `llms.txt`. Posters are screenshots taken with a headless browser.
+The site is generated from a folder of artifacts by one Node script with no dependencies. Each artifact lives in its own folder next to an `about.md` that holds its label and writeup. The script turns those into this site, plus a sitemap, an Atom feed, a JSON catalog and an `llms.txt`. Most posters are screenshots taken with a headless browser.
 
 The whole thing is open source. If you make artifacts too, there are two ways to use it: [send one to this shelf](../contribute/), where it gets your name on its page, or fork the repository, empty the `artifacts/` folder, drop yours in, and you'll have a shelf of your own.

@@ -12,6 +12,9 @@ All notable changes to this project are documented here. Versions follow [semant
 
 ### Site
 - The "Artifact Shelf" label on a piece opened on its own finds a spot clear of the piece's buttons and words. On a phone it used to cover controls in 17 of the 43 pieces.
+- The label on a contributed piece no longer carries the owner's "Made in conversation with Claude" line, and the index search finds pieces by contributor name.
+- The About and Contribute pages, the README and CONTRIBUTING.md no longer say that every piece is the owner's.
+- `detect.mjs` no longer takes another library's own `createRoot` method for React.
 - A link to an item page with a hash (`a/the-office/#goal-895`) passes the hash on to the piece in the stage, so links to a spot inside a piece open there. A hash that names something on the item page itself stays with the page.
 - Artifact pages let the stage's frame use the share sheet (`web-share`), so a piece's own Share button works on phones.
 - `detect.mjs` no longer counts a page's own `Chart` class as Chart.js (it now looks for a Chart.js script URL or `Chart.register`), and treats three.js r163 and later as needing WebGL2, so the stage note checks for the right context.
@@ -23,6 +26,7 @@ All notable changes to this project are documented here. Versions follow [semant
 - `capture_motion: reduce` in an artifact's front matter runs the poster browser with reduced motion, for pages that animate into the state the poster should show. The capture browser renders slowly, so a fade or a tour could be caught halfway (documented in docs/WRITEUPS.md and the shelf skill).
 
 ### Artifacts
+- WebGPU Storm Clouds by Anriku, on the Generative Art shelf: a storm sky ray-marched live in WebGPU, with sunlit cumulus on one side, forked lightning under a dark cloud on the other and a reader for every shader. It is the first piece from someone other than the shelf's owner, sent in through issue #22. It starts paused behind a Run button because it is heavy on the GPU and the lightning flashes.
 - Fifteen Teeth, on the Simulations shelf with a tall stage and in the display case: a paper-strip music box turned by hand. Punch a tune or your own words, set the box on a table, a tin, a book or a cigar box and hear the sound change, and join the strip with a twist so it comes round upside down. Teeth, surfaces and paper are all simulated; nothing is recorded.
 - Heartwood, on the Simulations shelf with a tall stage and in the display case: an oak grown from an acorn, bud by bud, through the recorded rain and heat of a US state since any year back to 1895. Prune it, carve it, plant others beside it, then take a core or saw it down, tap a ring to read that year, and write on it what happened.
 - Safelight, on the Simulations shelf with a tall stage and in the display case: a photographer's darkroom. Shine a negative or your own photo on a blank sheet, hold light back with a finger, then rock the tray while the picture comes up. Stop it, fix it, turn on the light and peg it on the line. The grains, the chemistry, the liquid and the paper are simulated, so it can go wrong in the ways a real print does.
