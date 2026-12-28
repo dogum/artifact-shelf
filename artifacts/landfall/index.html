@@ -942,7 +942,7 @@ void main() {
     for (int i = 0; i < 40; i++) {
       vec2 dv = (uv - uSun.xy)*vec2(uSun.z, 1.0);
       vec2 inb = step(vec2(0), uv)*step(uv, vec2(1));       // off screen is unknown, not the clamped edge
-      float light = texture(uTex, uv).a*exp(-dot(dv, dv)*14.0)*inb.x*inb.y;
+      float light = textureLod(uTex, uv, 0.0).a*exp(-dot(dv, dv)*14.0)*inb.x*inb.y;
       sum += light*w; w *= 0.97;
       uv += st;
     }

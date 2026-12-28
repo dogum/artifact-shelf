@@ -2543,11 +2543,11 @@ uniform vec3 uAccent;
 uniform float uFog;
 uniform vec2 uFogRange;
 out vec4 o;
-float idAt(vec2 uv){vec4 g=texture(uG,uv);return g.b*255.+g.a*255.*256.;}
-float instAt(vec2 uv){vec4 h=texture(uH,uv);return h.r*255.+h.g*255.*256.;}
+float idAt(vec2 uv){vec4 g=textureLod(uG,uv,0.);return g.b*255.+g.a*255.*256.;}
+float instAt(vec2 uv){vec4 h=textureLod(uH,uv,0.);return h.r*255.+h.g*255.*256.;}
 float groupAt(vec2 uv){return texture(uH,uv).a*255.;}
-vec3 nAt(vec2 uv){vec2 e=texture(uG,uv).rg*2.-1.;return vec3(e,sqrt(max(0.,1.-dot(e,e))));}
-float dAt(vec2 uv){return texture(uDepth,uv).r;}
+vec3 nAt(vec2 uv){vec2 e=textureLod(uG,uv,0.).rg*2.-1.;return vec3(e,sqrt(max(0.,1.-dot(e,e))));}
+float dAt(vec2 uv){return textureLod(uDepth,uv,0.).r;}
 void main(){
   float d0=dAt(vUv);
   float id0=idAt(vUv);
@@ -2565,10 +2565,10 @@ void main(){
     float id=idAt(uv);
     float inst=instAt(uv);
     bool other=abs(id-id0)>.5||abs(inst-in0)>.5;
-    if(d<1.&&d0>=1.){ink=1.;if(d<near){near=d;tone=texture(uH,uv).b*8.;}continue;}
+    if(d<1.&&d0>=1.){ink=1.;if(d<near){near=d;tone=textureLod(uH,uv,0.).b*8.;}continue;}
     if(d>=1.&&d0<1.){ink=1.;continue;}
     if(d>=1.)continue;
-    if(other&&d<=d0+1e-6){ink=max(ink,1.);if(d<near){near=d;tone=texture(uH,uv).b*8.;}}
+    if(other&&d<=d0+1e-6){ink=max(ink,1.);if(d<near){near=d;tone=textureLod(uH,uv,0.).b*8.;}}
     else if(other)ink=max(ink,1.);
     else{
       vec3 n=nAt(uv);

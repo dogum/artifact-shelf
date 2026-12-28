@@ -112,14 +112,16 @@ dialog :focus-visible{outline-color:var(--sign)}
 {
 const VS_QUAD = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+// Asking a program anything before it is built freezes the page, so wait until they all are. Some drivers take seconds.
+const built = ps => new Promise(done => { const end = performance.now() + 60000, look = () => ps.every(p => p.ready) || performance.now() > end ? done() : setTimeout(look, 25); look(); });
 // Programs are linked at once and questioned later, so the driver can compile them side by side.
 // Sampling is always at level 0: loops with implicit derivatives take Direct3D minutes to build.
 function makeProgram(gl, vs, fs) {
   fs = fs.replace(/^(#version 300 es\s*\n)/, '$1#define TX(s,u) textureLod(s,u,0.)\n');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); let u = null;
-  gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
-  return { p, get u() {
+  gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); const par = gl.getExtension('KHR_parallel_shader_compile');
+  return { p, get ready() { return !!u || !par || !!gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR); }, get u() {
     if (u) return u;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error((gl.getShaderInfoLog(b) || '') + (gl.getProgramInfoLog(p) || ''));
     u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
@@ -451,7 +453,7 @@ vec3 topN(vec3 n){ if(fell.z<=0.) return n; vec3 a=vec3(-fell.y,fell.x,0.); floa
 vec3 sway(vec3 p,vec3 c){ vec2 d=p.xy-c.xy; float h=max(p.z,0.), k=(h*h*.00042+length(d)*h*.00055)*stiff; float g=wind*(.75+.45*sin(T*.7+p.x*.13)); return p+vec3(.9,.35,0.)*g*k*(sin(T*1.15+p.x*.21)+.45*sin(T*2.3+p.y*.34+p.z*.2))+vec3(.3,.8,.1)*g*k*.4*sin(T*1.7+p.x*.5); }
 vec3 pack(vec3 c){ c=clamp(c,0.,200.); return c/(1.+max(c.r,max(c.g,c.b))); } vec3 unpack(vec3 c){ return c/max(1.-max(c.r,max(c.g,c.b)),.004); }`;
 const GL_SHADE = `uniform sampler2DShadow shad; uniform vec3 hazeC; uniform float far;
-float lightAt(vec3 p,vec3 n,float soft){ vec4 q=SP*vec4(p+n*.03,1.); vec3 u=q.xyz/q.w*.5+.5; if(any(lessThan(u.xy,vec2(0.)))||any(greaterThan(u.xy,vec2(1.)))) return 1.; float s=0.; vec2 t=soft/vec2(textureSize(shad,0)); float a=hash(gl_FragCoord.xy)*6.28; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); u.z-=.0016; for(int i=0;i<5;i++){ vec2 o=R*(i==0?vec2(0.):i==1?vec2(.9,.3):i==2?vec2(-.5,.85):i==3?vec2(-.7,-.6):vec2(.55,-.8)); s+=texture(shad,vec3(u.xy+o*t,u.z)); } return s*.2; }
+float lightAt(vec3 p,vec3 n,float soft){ vec4 q=SP*vec4(p+n*.03,1.); vec3 u=q.xyz/q.w*.5+.5; if(any(lessThan(u.xy,vec2(0.)))||any(greaterThan(u.xy,vec2(1.)))) return 1.; float s=0.; vec2 t=soft/vec2(textureSize(shad,0)); float a=hash(gl_FragCoord.xy)*6.28; mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a)); u.z-=.0016; for(int i=0;i<5;i++){ vec2 o=R*(i==0?vec2(0.):i==1?vec2(.9,.3):i==2?vec2(-.5,.85):i==3?vec2(-.7,-.6):vec2(.55,-.8)); s+=textureLod(shad,vec3(u.xy+o*t,u.z),0.); } return s*.2; }
 vec3 haze(vec3 c,vec3 p){ float d=length(p-eye); float f=1.-exp(-d*d/(far*far)); return mix(c,hazeC,f); }`;
 const VS_TUBE = `#version 300 es
 ${GL_WORLD}
@@ -746,7 +748,9 @@ function tick(dt) { S.t += dt; S.st += dt; if (S.act) { const a = S.act, r = a.n
 function draw() { resize(); V.draw(S); const x = ov.getContext('2d'), od = ov.width / innerWidth; x.clearRect(0, 0, ov.width, ov.height); if (S.at === 'stump' && !S.act) overlay(x, ov.width, ov.height, fit.top * od, ov.height - fit.bot * od, clamp(innerWidth * .036, 13.5, 19) * od); while (trail.length && S.t - trail[0][4] > .4) trail.shift(); if (trail.length) { x.lineCap = 'round'; for (const q of trail) { x.strokeStyle = `rgba(255,250,240,${.9 * (1 - (S.t - q[4]) / .4)})`; x.lineWidth = 3 * od; x.beginPath(); x.moveTo(q[0] * od, q[1] * od); x.lineTo(q[2] * od, q[3] * od); x.stroke(); } } }
 let last = 0; function loop(t) { requestAnimationFrame(loop); const ms = t - last, dt = Math.min(.05, ms / 1000 || .016); if (last && !document.hidden) pacing(ms); last = t; tick(dt); draw(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (snd.x) snd.x.suspend(); } else { last = 0; if (snd.on && snd.x) snd.x.resume(); } });
-(async () => { try { await Promise.all(['800 20px "National Park"', '700 20px "National Park"', '600 20px "National Park"', '500 20px "National Park"'].map(f => document.fonts.load(f))); } catch (x) {} opening(); window.oak = { S, V, M, cam, tick, draw, ptr, snd, view, pace, plant, skipTo, finish, show, nextYear, neighbour, slice, carve, pick, begin, picture, aim, TODAY, kinds: SPECIES, STATES, setKind, showKind, run(n, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt); } }; if (HOLD) { tick(.016); draw(); return; } requestAnimationFrame(loop); })();
+(async () => { try { await Promise.all(['800 20px "National Park"', '700 20px "National Park"', '600 20px "National Park"', '500 20px "National Park"'].map(f => document.fonts.load(f))); } catch (x) {} opening(); window.oak = { S, V, M, cam, tick, draw, ptr, snd, view, pace, plant, skipTo, finish, show, nextYear, neighbour, slice, carve, pick, begin, picture, aim, TODAY, kinds: SPECIES, STATES, setKind, showKind, run(n, dt = 1 / 30) { for (let i = 0; i < n; i++) tick(dt); } }; if (HOLD) { tick(.016); draw(); return; } const all = Object.values(V.P);
+  if (!all.every(p => p.ready)) { cv.style.opacity = 0; document.body.style.background = 'linear-gradient(#6f84a0,#c0a88f 40%,#8d8a52 41%,#23281a)'; await built(all); tick(.016); draw(); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) cv.style.transition = 'opacity .6s'; cv.style.opacity = 1; }
+  requestAnimationFrame(loop); })();
 }
 </script>
 </body>

@@ -110,14 +110,16 @@ dialog .fine{font-size:15px}
 {
 const VS_QUAD = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+// Asking a program anything before it is built freezes the page, so wait until they all are. Some drivers take seconds.
+const built = ps => new Promise(done => { const end = performance.now() + 60000, look = () => ps.every(p => p.ready) || performance.now() > end ? done() : setTimeout(look, 25); look(); });
 // Programs are linked at once and questioned later, so the driver can compile them side by side.
 // Sampling is always at level 0: loops with implicit derivatives take Direct3D minutes to build.
 function makeProgram(gl, vs, fs) {
   fs = fs.replace(/^(#version 300 es\s*\n)/, '$1#define TX(s,u) textureLod(s,u,0.)\n');
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
   const p = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); let u = null;
-  gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
-  return { p, get u() {
+  gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p); const par = gl.getExtension('KHR_parallel_shader_compile');
+  return { p, get ready() { return !!u || !par || !!gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR); }, get u() {
     if (u) return u;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error((gl.getShaderInfoLog(b) || '') + (gl.getProgramInfoLog(p) || ''));
     u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
@@ -260,7 +262,7 @@ void main(){ float s=clamp(vS,-1.,1.),h=sqrt(max(0.,1.-s*s)); vec3 T=normalize(v
   float fade=smoothstep(.62,.14,px),fine=smoothstep(.16,.04,px); float tw=vU*7.0+th; float ph=fract(tw*3./6.28318)*2.-1.; float ply=sqrt(max(0.,1.-ph*ph*.92));
   float fa=th*1.6-vU*5.2, fu=vU*1.7+th*.35; float fib=vn(vec2(fa*7.,fu*2.3))*.5+vn(vec2(fa*17.,fu*4.1+3.))*.5; float hair=vn(vec2(fa*44.,fu*6.+9.));
   vec3 pd=normalize(B*h-U*s-T*.6); vec3 n=normalize(B*s*.92+U*(h+.10)+pd*ph*.42*fade+pd*(fib-.5)*.42*fade+pd*(hair-.5)*.5*fine);
-  vec4 sp=ML*vec4(vW+vec3(0.,0.,.02),1.); float sh=0.; for(int j=0;j<4;j++){ vec2 q=vec2(float(j&1)-.5,float(j>>1)-.5)*.0011; sh+=texture(tS,vec3(sp.xy*.5+.5+q,sp.z*.5+.5-.0016)); } sh*=.25;
+  vec4 sp=ML*vec4(vW+vec3(0.,0.,.02),1.); float sh=0.; for(int j=0;j<4;j++){ vec2 q=vec2(float(j&1)-.5,float(j>>1)-.5)*.0011; sh+=textureLod(tS,vec3(sp.xy*.5+.5+q,sp.z*.5+.5-.0016),0.); } sh*=.25;
   // wool drinks light and lets a little through: soft falloff, warm in the thin parts, a pale halo at the edge
   float nl=dot(n,L),dif=clamp(nl*.62+.38,0.,1.); dif*=dif; float dp=smoothstep(-.02,.70,vW.z)*vO*vO; float ao=mix(.20,1.,dp)*mix(.50,1.,smoothstep(0.,.75,h))*mix(1.,mix(.62,1.,ply),fade);
   vec3 c=vC*vC; c=mix(c*vec3(.86,.80,.78),c,ao); c*=1.+(fib-.5)*.34*fade+(hair-.5)*.42*fine; float rim=pow(1.-h,2.2);
@@ -272,7 +274,7 @@ const TABLE_FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow; in vec3 vW; out vec4 o; uniform vec3 L; uniform sampler2DShadow tS; uniform mat4 ML; uniform vec3 felt;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
-void main(){ vec4 sp=ML*vec4(vW,1.); float sh=0.; for(int i=0;i<16;i++){ float a=float(i)*2.4+hash(gl_FragCoord.xy)*6.28,r=sqrt(float(i)+.5)*.0011; sh+=texture(tS,vec3(sp.xy*.5+.5+vec2(cos(a),sin(a))*r,sp.z*.5+.5-.002)); } sh/=16.;
+void main(){ vec4 sp=ML*vec4(vW,1.); float sh=0.; for(int i=0;i<16;i++){ float a=float(i)*2.4+hash(gl_FragCoord.xy)*6.28,r=sqrt(float(i)+.5)*.0011; sh+=textureLod(tS,vec3(sp.xy*.5+.5+vec2(cos(a),sin(a))*r,sp.z*.5+.5-.002),0.); } sh/=16.;
   vec2 p=vW.xy; float f=vn(p*vec2(9.,9.))*.4+vn(p*23.)*.35+vn(vec2(p.x*60.+p.y*17.,p.y*50.-p.x*13.))*.25; vec3 c=felt*felt*(.72+.56*f); vec3 col=c*(vec3(1.,.87,.68)*1.7*mix(.10,1.,sh)*L.z+vec3(.56,.64,.80)*.45); col=col/(1.+col*.3); o=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),1.); }`;
 class Loom {
   constructor(gl) { this.gl = gl; this.Y = makeProgram(gl, YARN_VS, YARN_FS); this.Yd = makeProgram(gl, YARN_VS, '#version 300 es\nprecision highp float; void main(){}'); this.T = makeProgram(gl, TABLE_VS, TABLE_FS);
@@ -360,11 +362,11 @@ const PAGES = [
     ['Touch the cloth. The stitch at the bottom of that column slips off.', () => 1], ['Now nothing holds the loop above it, or the one above that. It’s a ladder.', s => s.dropped > 6], ['Choose Mend and drag down the ladder to hook each loop back up.', s => s.dropped > 6 && s.since > 6, 'mend'], ['Good as new, and it’s still one thread.', s => s.mended > 6, 'next']] },
   { lines: ['YOUR', 'WORDS'], wide: ['YOUR WORDS'], star: 1, dye: [RED, CREAM, GOLD], tools: ['tug', 'snag', 'drop', 'mend'], tool: 'tug', type: 1, beats: [['', () => 1]] }];
 
-function start() {
+async function start() {
   const cv = $('c'), gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: /shot/.test(location.hash) });
   const fail = m => { $('first').textContent = m; $('first').className = 'msg'; $('foot').hidden = true; };
   if (!gl) return fail('This page needs WebGL 2 to draw its yarn, and this browser doesn’t offer it.');
-  let loom; try { loom = new Loom(gl); loom.Y.u; loom.Yd.u; loom.T.u; } catch (e) { console.error(e); return fail('The yarn didn’t draw on this graphics chip.'); }
+  let loom; try { loom = new Loom(gl); const all = [loom.Y, loom.Yd, loom.T]; if (!all.every(q => q.ready)) { $('foot').hidden = true; await built(all); $('foot').hidden = false; } loom.Y.u; loom.Yd.u; loom.T.u; } catch (e) { console.error(e); return fail('The yarn didn’t draw on this graphics chip.'); }
   const ball = new Ball(), S = { page: 0, beat: -1, tool: 'tug', mode: 'idle', rate: 0, q: 0, scale: 1, its: 8, dirty: 1, own: '', last: 0 }; let V, k, map, dye, old, blend = 1, st, held = null, ladders = [], pend = 0;
   const fresh = () => ({ pulled: 0, tugged: 0, snagged: 0, dropped: 0, mended: 0, since: 0, on: 0, total: V.C * V.NR, K: 0, held: 0 });
   // How the cloth fits the window: stitches big enough to see, few enough to compute.
