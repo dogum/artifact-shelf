@@ -31,7 +31,7 @@ The method is mathematical marbling, worked out by Aubrey Jaffer, Shufang Lu and
 
 To color a pixel, a fragment shader starts from that spot and works backwards through the list, undoing one move at a time, until it lands inside a drop. That drop's color is the answer. The picture is recomputed from the list at every zoom level, which is why the edges hold, and playing the list in reverse un-mixes the ink. A stylus stroke is a chain of short steps from a divergence-free flow, each inverted with a midpoint rule, so it is very close to reversible and not exact. Each stretch of a stroke carries a bounding circle, and pixels outside it skip the whole stretch.
 
-While something moves, the tray is drawn at a resolution that follows the speed of your device. When it is still, up to twenty jittered samples are averaged for smooth edges. The grain in the color is noise tied to each point's place in its original drop, so it stretches with the ink. The sheet is a mesh bent around a cylinder at the line where it leaves the water, and the print comes out as the tray's mirror image, as it does on real paper.
+While something moves, each frame is blended with the one before it, and the resolution drops only on a device that can't keep up. Telling that apart from a browser that caps the frame rate takes a test: draw a quarter of the pixels for a moment and see whether the frames get any faster. When it is still, up to twenty jittered samples are averaged for smooth edges. The grain in the color is noise tied to each point's place in its original drop, so it stretches with the ink. The sheet is a mesh bent around a cylinder at the line where it leaves the water, and the print comes out as the tray's mirror image, as it does on real paper.
 
 ## Notes
 
