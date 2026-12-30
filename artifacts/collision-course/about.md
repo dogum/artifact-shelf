@@ -5,7 +5,7 @@ shelf: simulations
 tags: [galaxy-collision, n-body, andromeda, astronomy, transform-feedback, webgl]
 made: 2026-10-30
 status: published
-featured: false
+featured: true
 autorun: true
 capture_wait: 45000
 ---

@@ -5,6 +5,7 @@ shelf: explainers
 tags: [four-dimensions, hopf-fibration, world-population, singularity, particles, webgl]
 made: 2026-12-29
 status: published
+featured: true
 autorun: true
 capture_time: "2026-12-29T17:00:00Z"
 capture_motion: reduce

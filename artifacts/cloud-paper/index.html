@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Paper</title>
+<meta name="claude:search" content="A paper marbling studio. Drop ink on a tray of water, pull a stylus or a comb through it, run the whole tray backwards until the ink un-mixes, zoom in without losing an edge, then lay a sheet, peel off the print and bind it into a book. Bright swirling ink colors on pale water. Also: ebru, suminagashi, marbled endpapers, mathematical marbling, fluid art.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400..700&display=swap">
+<style>
+/* The ink is the color on this page. Everything around the tray is plain paper by day, plain slate by night. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181d);--ink:light-dark(#1a1b22,#f2f1ed);--soft:light-dark(#5d5e69,#a9aab4);--line:light-dark(#d9d9de,#363843);--hot:light-dark(#b02a30,#ff7a70);--onhot:light-dark(#fff,#230907)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+button{font:inherit;font-weight:550;color:inherit;background:none;border:0;padding:0 12px;min-height:44px;border-radius:10px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#cv{position:fixed;left:0;top:50px;width:100%;height:60%;display:block;touch-action:none;cursor:crosshair}
+#top{position:fixed;inset:0 0 auto;height:50px;background:var(--bg);display:flex;align-items:center;padding:0 6px 0 16px;gap:2px;z-index:3}
+#top h1{font-size:21px;margin-right:auto;white-space:nowrap}
+#top button{font-size:15px;padding:0 9px;color:var(--soft);font-weight:500}
+#say{position:fixed;z-index:2;left:16px;top:62px;max-width:min(76%,430px);background:#1a1b22e6;color:#fff;border-radius:12px;padding:8px 13px;font-size:15px;line-height:1.35;pointer-events:none;transition:opacity .4s;text-wrap:pretty}
+#say:empty,#say.off{opacity:0}
+#lens{position:fixed;z-index:2;right:10px;top:60px;background:#1a1b22e6;color:#fff;font-variant-numeric:tabular-nums}
+#panel{position:fixed;z-index:3;inset:auto 0 0;background:var(--bg);padding:8px 12px max(10px,env(safe-area-inset-bottom));display:grid;gap:8px;align-content:start}
+#panel>div:not([data-m=tray]){padding-top:8px;gap:10px}
+#panel>div{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:6px}
+.tools{background:light-dark(#eeeef1,#262831);border-radius:12px;padding:3px;gap:2px}
+.tools button{flex:1;min-height:42px;padding:0 4px;color:var(--soft)}
+.tools button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px #0003}
+.opts{min-height:48px;justify-content:space-between}#pots{gap:4px}#panel .row button{white-space:nowrap}#panel .row button:not(.pot){padding-inline:8px}
+.pot{flex:0 1 44px;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;position:relative;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:var(--c)}
+.pot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.pot.gall{background:linear-gradient(135deg,#fff 0 46%,#c23 46% 54%,#fff 54%)}
+.seg{display:flex;gap:6px;flex:1}
+.seg button,.plain{flex:1;border:1px solid var(--line)}
+.seg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#time{flex:1;height:44px;margin:0;accent-color:var(--hot);touch-action:none}
+.row .t{padding:0 8px;min-width:70px;flex:none}
+.go{background:var(--hot);color:var(--onhot);flex:1.6;min-height:48px;border-radius:12px;font-weight:650}
+.go:active{transform:scale(.98)}#side{display:none}
+#panel h2{font-size:25px}#panel p{margin:0;color:var(--soft);text-wrap:pretty}
+.wrap{flex-wrap:wrap}.wrap button{flex:1 1 40%}.wrap .full{flex-basis:100%}
+@media (max-width:375px){#top{padding:0 4px 0 12px}#top h1{font-size:18px}#top button{padding:0 6px;font-size:14px}}
+@media (min-width:820px) and (min-aspect-ratio:1/1){
+ #panel{inset:50px 0 0 auto;width:340px;padding:14px 18px 20px;align-content:start;overflow-y:auto}
+ #panel>div{gap:14px}#top{padding:0 14px 0 20px}#top h1{font-size:24px}
+ .pot{flex-basis:39px}#bpat{display:none}#panel .wrap .go{flex-basis:100%}#panel #side{display:block}
+ #side h3{font-size:16px;margin:6px 0 10px}#side .cards{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#side .cards small{display:none}#side .cards button{padding:9px 12px}#side .cards b{font-size:16px}
+}
+</style>
+<canvas id="cv" aria-label="A tray of water with floating ink. Touch to work it with the chosen tool."></canvas>
+<header id="top"><h1>Cloud Paper</h1><button id="bline" hidden>Sheets</button><button id="bsnd" aria-pressed="false">Sound off</button><button id="babout">About</button></header>
+<div id="say" role="status"></div>
+<button id="lens" hidden>Zoom out</button>
+
+<main id="panel">
+ <div data-m="tray">
+  <div class="row"><button class="t plain" id="undo">Undo</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="Every move so far. Slide left to run the tray backwards."><button class="t plain" id="rew">Rewind</button></div>
+  <div class="row tools" role="group" aria-label="Tool"><button data-t="drop">Drop</button><button data-t="spat">Spatter</button><button data-t="pin">Stylus</button><button data-t="comb">Comb</button></div>
+  <div class="row opts" id="pots" role="group" aria-label="Ink"></div>
+  <div class="row opts" id="teeth" role="group" aria-label="Comb" hidden><div class="seg"><button data-c="fine">Fine</button><button data-c="wide">Wide</button><button data-c="wave">Wavy</button><button data-c="one">Single</button></div></div>
+  <div class="row opts" id="tips" role="group" aria-label="Stylus" hidden><div class="seg"><button data-w=".032">Needle</button><button data-w=".055">Stick</button><button data-w=".13">Broad</button></div></div>
+  <div class="row"><button class="plain" id="bpat">Patterns</button><button class="plain" id="bpal">Colors</button><button class="go" id="lay">Lay the paper</button></div>
+  <div id="side"><h3>Patterns to watch, then change</h3><div class="cards" id="pats2"></div></div>
+ </div>
+ <div data-m="wet" hidden><h2>The ink is on the paper now</h2><p>Drag up on the sheet to peel it off the water.</p><div class="row"><button class="go" id="peel">Peel it off</button></div></div>
+ <div data-m="print" hidden><h2 id="ptitle">Sheet 1</h2><p id="pnote"></p><div class="row wrap"><button class="go" id="bind">Bind it into a book</button><button class="plain" id="again">New sheet</button><button class="plain" id="refl">Float it again</button><button class="plain" id="pic">Save picture</button></div></div>
+ <div data-m="book" hidden><h2>Bound</h2><p>Your sheet covers the boards, the endpapers and the edges of the pages. Drag to turn it.</p><div class="row wrap"><button class="go full" id="cover">Open the cover</button><button class="plain" id="unbind">Back to the sheet</button><button class="plain" id="again2">New sheet</button></div></div>
+</main>
+
+<style>
+dialog{border:0;padding:0;margin:auto;width:min(600px,calc(100% - 24px));max-height:86%;border-radius:18px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0b0c10b0}
+dialog>div{padding:22px 20px 24px}
+dialog h2{font-size:28px;margin-bottom:12px}dialog h3{margin:18px 0 2px;font-size:16px}dialog p{margin:0;color:var(--soft)}dialog a{color:var(--hot)}
+dialog .go{margin-top:20px;padding:0 26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cards button{text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;display:grid;gap:2px;align-content:start}
+.cards b{font:400 18px/1.2 "Young Serif",Georgia,serif}.cards small{font-size:14px;line-height:1.35;color:var(--soft);font-weight:400}
+.cards i{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-bottom:6px}.cards i u{flex:1}
+.cards img{width:100%;border-radius:6px;display:block;margin-bottom:6px}
+#shot img{width:100%;border-radius:8px;display:block}
+</style>
+<dialog id="dpat" aria-labelledby="h-pat"><div><h2 id="h-pat">Patterns to watch, then change</h2><div class="cards" id="pats"></div><button class="go" data-shut>Close</button></div></dialog>
+<dialog id="dpal" aria-labelledby="h-pal"><div><h2 id="h-pal">Colors</h2><div class="cards" id="pals"></div><button class="go" data-shut>Close</button></div></dialog>
+<dialog id="dline" aria-labelledby="h-line"><div><h2 id="h-line">Dried sheets</h2><div class="cards" id="sheets"></div><p style="margin-top:12px">Kept in this browser only, up to twelve.</p><button class="go" data-shut>Close</button></div></dialog>
+<dialog id="shot" aria-labelledby="h-shot"><div><h2 id="h-shot">Your sheet</h2><img alt="The marbled sheet you made"><p style="margin-top:12px">Press and hold the picture, or right-click it, to save it. <a id="dl" download="cloud-paper.png" hidden>Download it</a></p><button class="go" data-shut>Close</button></div></dialog>
+<dialog id="about" aria-labelledby="h-ab"><div><h2 id="h-ab">About this tray</h2>
+ <p>Marbling floats ink on thickened water, moves it about, and lifts the result off on a sheet of paper. The Turkish word for it, <i>ebru</i>, comes from the Persian for cloud.</p>
+ <h3>There are no pixels in the ink</h3><p>The tray keeps only the list of moves you made. A drop of radius r pushes a point at distance d out to √(d² + r²), so nothing is squashed: every color keeps its area. A comb slides the ink along by an amount that fades with distance from each tooth. Each of those moves can be undone exactly, so to color a spot the page works backwards through the list until it finds the drop that spot came from.</p>
+ <h3>What that allows</h3><p>The tray can run backwards until the ink un-mixes, which real ink can’t do. And you can pinch or scroll to zoom in a few hundred times and the edges stay sharp. The stylus is the one exception: its path is made of short steps, each undone very closely, not perfectly.</p>
+ <h3>What is simplified</h3><p>Real ink spreads, cracks, sinks and fights with its neighbors. Here it only moves. The grain in the color and the light on the water are painted in.</p>
+ <h3>Marbled money</h3><p>No two sheets come out the same, so they are hard to forge. The Bank of England used marbling as a security device in 1695, and the Continental Congress’s twenty-dollar bills of May 1775 have a hand-marbled margin.</p>
+ <h3>Sources</h3><p>The mathematics follows Aubrey Jaffer’s <a href="https://people.csail.mit.edu/jaffer/Marbling/Mathematics">Mathematics of Marbling</a> and Lu, Jaffer, Jin, Zhao and Mao, “Mathematical Marbling” (2012). History: <a href="https://www.metmuseum.org/perspectives/marbled-paper">the Met</a>, <a href="https://ktb.gov.tr/EN-98711/marbling.html">Turkey’s Ministry of Culture</a>, and <a href="https://research.manchester.ac.uk/en/publications/curious-colors-of-currency-security-marbling-on-financial-instrum/">Jake Benson on marbled currency</a>.</p>
+ <button class="go" data-shut>Close</button></div></dialog>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],TAU=Math.PI*2;
+const framed=(()=>{try{return self!==top&&!top.location.href}catch{return true}})(); // another site's frame blocks downloads
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const store={get(k){try{return JSON.parse(localStorage.getItem('cloud-paper:'+k))}catch{return null}},set(k,v){try{localStorage.setItem('cloud-paper:'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- inks ---------- */
+const PALS=[
+ {name:'Istanbul',c:['#1d3f7a','#c4342b','#e9a92f','#2d7a63','#17181f','#f3ead6'],leather:'#5b1f1c'},
+ {name:'Florence',c:['#0f6f78','#ea6a54','#f4b63f','#5b1f49','#fdeedb','#86bdd1'],leather:'#3a1730'},
+ {name:'Peacock',c:['#0b4a72','#0a9088','#6a2c86','#dca31c','#0a1c30','#cfe8d6'],leather:'#0d2c42'},
+ {name:'Kyoto',c:['#15171f','#3d5476','#a3b5c6','#b8322b','#ece9e1','#222f4f'],leather:'#20242f'},
+ {name:'Fairground',c:['#f2415f','#ff9f2e','#19b3bd','#4a3fd0','#fff2df','#1c1940'],leather:'#7a1531'},
+ {name:'Orchard',c:['#6b1d2c','#e2543a','#f3c14b','#7d9a3a','#f7e7cf','#2c3b26'],leather:'#33401f'}];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+let pal=0;
+
+/* ---------- moves: the whole tray is this list ----------
+   Eight numbers each. drop: x y r color | comb: angle spacing offset 60, pull fade wave freq
+   curl: x y size 61, angle | stylus step: x y dx 62, dy width
+   fence: x y radius 63, count (a spot outside it can skip that many stylus steps) */
+const MAX=6000,TW=1024,TH=12,buf=new Float32Array(TW*TH*4);
+let ops=[],T=0,goal=0,speed=0,gid=0,dirty=true;
+const put=(i,o)=>{buf.set(o.p,i*8);dirty=true};
+const push=(p,d,g)=>{if(ops.length>=MAX)return null;const o={p,d,g};ops.push(o);put(ops.length-1,o);return o};
+const drop=(x,y,r,c,d=.4,g=++gid)=>push([x,y,r,c,0,0,0,0],d,g);
+const comb=(ang,sp,off,pull,fade,A=0,w=0,d=1.25,g=++gid)=>push([ang,sp,off,60,pull,fade,A,w],d,g);
+const curl=(x,y,size,ang,d=.5,g=++gid)=>push([x,y,size,61,ang,0,0,0],d,g);
+const step=(x,y,dx,dy,w,d,g)=>push([x,y,dx,62,dy,w,0,0],d,g);
+const cut=()=>{const n=Math.floor(T+1e-6);if(n<ops.length)ops.length=n;T=Math.min(T,ops.length)};
+const line=(x0,y0,x1,y1,w,sec,g=++gid)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/(w*.55)));for(let i=0;i<n;i++){step(mix(x0,x1,i/n),mix(y0,y1,i/n),(x1-x0)/n,(y1-y0)/n,w,sec/n,g);if(ops.length-fenced()>=12)fence(g)}};
+const fenced=()=>{let i=ops.length;while(i&&ops[i-1].p[3]===62)i--;return i};
+const fence=g=>{const i=fenced(),a=ops.slice(i);if(a.length<3)return;const cx=a.reduce((s,o)=>s+o.p[0],0)/a.length,cy=a.reduce((s,o)=>s+o.p[1],0)/a.length,R=Math.max(...a.map(o=>Math.hypot(o.p[0]-cx,o.p[1]-cy)+3.8*o.p[5]));push([cx,cy,R,63,a.length,0,0,0],1e-4,g)};
+
+/* ---------- patterns ---------- */
+let hx=1,hy=1.3;
+const X=()=>rnd(-hx-.1,hx+.1),Y=()=>rnd(-hy-.1,hy+.1),R=Math.PI/2;
+const throwInk=(n,a,b,cs,d=.045)=>{for(let i=0;i<n;i++)drop(X(),Y(),rnd(a,b)*(Math.random()<.16?1.5:1),cs[i%cs.length],d)};
+const base=()=>{const k=Math.sqrt(hx*hy);throwInk(Math.round(16*k*k),.2,.3,[0,1,2,3,5,4]);throwInk(Math.round(46*k*k),.08,.16,[1,0,5,2,4,3,0]);throwInk(Math.round(40*k*k),.03,.07,[5,4,2,1])};
+const PATS=[
+ ['Bouquet','Two rows of teeth weave past each other',()=>{base();comb(0,.3,0,.42,.06);comb(Math.PI,.3,.15,.42,.06);comb(R,.085,0,.3,.016);comb(R,.42,0,.34,.03,.105,TAU/.62,1.7);comb(R,.42,.21,.34,.03,-.105,TAU/.62,1.7)}],
+ ['Nonpareil','A fine comb across a raked tray',()=>{base();comb(0,.3,0,.42,.06);comb(Math.PI,.3,.15,.42,.06);comb(R,.075,0,.34,.014,0,0,1.8)}],
+ ['Stone','Battal: ink thrown from a brush and left alone',()=>{const k=hx*hy;base();throwInk(Math.round(110*k),.045,.12,[2,1,0,5,3,4],.03);throwInk(Math.round(80*k),.015,.05,[6,5,0,2],.02)}],
+ ['Come and go','Gel-git: raked one way, then back',()=>{base();comb(R,.3,0,.5,.07);comb(-R,.3,.15,.5,.07)}],
+ ['Snails','A tight comb, then a stylus turned in place',()=>{base();comb(R,.3,0,.4,.06);comb(-R,.3,.15,.4,.06);comb(0,.09,0,.26,.018);const s=.5,nx=Math.ceil(hx/s),ny=Math.ceil(hy/s);for(let j=-ny;j<=ny;j++)for(let i=-nx;i<=nx;i++)curl((i+(j&1)*.5)*s,j*s,.085,7.5,.16)}],
+ ['Hearts and flowers','Drops inside drops, pulled by a stylus',()=>{throwInk(Math.round(80*hx*hy),.1,.2,[5,5,4===pal?5:5],.03);throwInk(Math.round(60*hx*hy),.02,.05,[2,6],.02);
+   const s=.62,nx=Math.floor(hx/s+.2),ny=Math.floor(hy/s+.1);for(let j=-ny;j<=ny;j++)for(let i=-nx;i<=nx;i++){const x=i*s,y=j*s,f=(i+j)&1;[[.17,0],[.13,f?1:3],[.09,2],[.05,f?0:1]].forEach(([r,c])=>drop(x,y,r,c,.07));const g=++gid;
+    if(f){line(x,y+.27,x,y-.2,.05,.16,g);fence(g)}else for(let k=0;k<5;k++){const a=k/5*TAU+R;line(x+Math.cos(a)*.27,y+Math.sin(a)*.27,x+Math.cos(a)*.07,y+Math.sin(a)*.07,.036,.07,g);fence(g)}}}],
+ ['Ink rings','Suminagashi: ink and clear water by turns, then a breath',()=>{const c=[[-.35*hx,.42*hy],[.4*hx,-.02*hy],[-.3*hx,-.5*hy]];for(let i=0;i<54;i++){const k=c[i%3];drop(k[0]+rnd(-.012,.012),k[1]+rnd(-.012,.012),.13,Math.floor(i/3)&1?6:[0,1,5][i%9%3],.12)}
+   for(let k=0;k<5;k++){const y=mix(-hy,hy,(k+.5)/5),d=k&1?-1:1,g=++gid;let x=-d*hx*1.1,yy=y;for(let i=0;i<9;i++){const nx=x+d*hx*.25,ny=y+Math.sin(i*1.1+k)*.13;line(x,yy,nx,ny,.24,.09,g);fence(g);x=nx;yy=ny}}}]];
+function play(i,sec=9){cut();ops.length=0;T=0;PATS[i][2]();goal=ops.length;speed=total()/sec;say(PATS[i][0]+'. Touch the tray to take over.');sync()}
+const total=()=>ops.reduce((a,o)=>a+o.d,0)||1;
+
+/* ---------- GL ---------- */
+const cv=$('#cv'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+const HEAD='#version 300 es\nprecision highp float;precision highp int;\n';
+const VQ=HEAD+'out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}';
+const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+`;
+// Color one spot: walk back through the moves until it lands inside a drop.
+const FI=HEAD+NOISE+`in vec2 v;out vec4 o;uniform sampler2D uOps;uniform int uN;uniform float uF,uMc,uZoom;uniform vec2 uC,uH,uJ;uniform vec3 uPal[7];
+vec2 pushAway(vec2 r,vec2 d,float a){float g=exp(-dot(r,r)/(2.*a*a)),s=d.x*r.y-d.y*r.x;return g*(d+s/(a*a)*vec2(-r.y,r.x));}
+void main(){
+ vec2 x=uC+((v+uJ)*2.-1.)*uH;int hit=-1,id=0;vec2 mat=x;float size=1.;
+ for(int i=0;i<${MAX};i++){int j=uN-1-i;if(j<0)break;vec4 a=texelFetch(uOps,ivec2((j*2)%${TW},(j*2)/${TW}),0);float f=i==0?uF:1.;
+  if(a.w<50.){vec2 d=x-a.xy;float r2=a.z*a.z*f,q=dot(d,d);if(q<r2){hit=int(a.w+.5);id=j;mat=d;size=a.z;break;}x=a.xy+d*sqrt(1.-r2/q);continue;}
+  vec4 b=texelFetch(uOps,ivec2((j*2)%${TW}+1,(j*2)/${TW}),0);
+  if(a.w<60.5){vec2 M=vec2(cos(a.x),sin(a.x)),N=vec2(-M.y,M.x);float m=dot(x,M),n=dot(x,N)-b.z*sin(b.w*m),e;
+   if(a.y>0.){e=abs(mod(n-a.z+a.y*.5,a.y)-a.y*.5);float lo=b.y/(b.y+a.y*.5);e=(b.y/(b.y+e)-lo)/(1.-lo);}else e=b.y/(b.y+abs(n-a.z));
+   float z=b.x*e,m0=m-z;if(i==0&&f<1.){m0=m;for(int k=0;k<6;k++)m0=m-z*smoothstep(0.,2.2*b.x+.05,uMc-m0);}
+   x=M*m0+N*(n+b.z*sin(b.w*m0));}
+  else if(a.w<61.5){vec2 d=x-a.xy;float t=-b.x*f*exp(-length(d)/a.z),c=cos(t),s=sin(t);x=a.xy+mat2(c,s,-s,c)*d;}
+  else if(a.w>62.5){if(distance(x,a.xy)>a.z)i+=int(b.x+.5);}
+  else{vec2 r=x-a.xy,d=vec2(a.z,b.x)*f;if(dot(r,r)<14.*b.y*b.y){vec2 k=pushAway(r-d*.5,d,b.y);x-=pushAway(r-d*.5-k*.5,d,b.y);}}
+ }
+ if(hit<0||hit==6){o=vec4(0);return;}
+ // grain rides with the ink, and gets finer as you zoom
+ float lz=log2(max(uZoom,1.)),f1=70.*exp2(floor(lz));vec2 g=mat+float(id%97)*.37;
+ float n=mix(vn(g*f1),vn(g*f1*2.),fract(lz))+.5*vn(g*f1*3.1)-.75;
+ float tone=h21(vec2(float(id),3.7))-.5;
+ vec3 c=uPal[hit]*(1.+.13*tone)*(1.+.08*n);c+=.02*tone;
+ o=vec4(clamp(c,0.,1.),1.);}`;
+// The tray itself: water, light, the comb.
+const FT=HEAD+NOISE+`in vec2 v;out vec4 o;uniform sampler2D uInk;uniform float uInv,uTime,uPx,uClear,uDim,uZoom,uGone,uShow;uniform vec2 uC,uH,uTray,uLo,uSc,uPp;uniform vec4 uRip[6];uniform vec4 uCo,uCw;
+float box(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
+void main(){
+ vec2 w=uC+(v*2.-1.)*uH;vec2 n=vec2(0);
+ for(int i=0;i<6;i++){float t=uTime-uRip[i].z;if(t<0.||t>2.6)continue;vec2 d=w-uRip[i].xy;float r=length(d)+1e-4,k=(r-t*.62)*24.;n+=d/r*sin(k)*exp(-k*k*.018)*exp(-t*2.)*uRip[i].w;}
+ n+=.035*vec2(vn(w*2.3+uTime*.11)-.5,vn(w*2.3+9.-uTime*.09)-.5);
+ vec2 uv=v+n*.011/uH*min(1.,1./uZoom*2.);vec4 k=texture(uInk,uLo+uv*uSc)*uInv;k*=1.-uClear;float pb=box(w,uPp);k*=1.-.95*smoothstep(.006,-.006,pb)*smoothstep(.01,-.01,w.y-uGone);
+ vec3 bath=mix(vec3(.80,.835,.80),vec3(.70,.755,.735),smoothstep(-1.,1.4,length(w/uTray)))+.02*(vn(w*5.)-.5);
+ vec3 c=bath*(1.-k.a)+k.rgb;
+ vec2 s=(w-vec2(-.42,.55)*uTray)*mat2(.94,-.34,.34,.94)+n*1.3;                // a window, somewhere up and to the left
+ float win=smoothstep(.05,-.05,box(s,vec2(.17,.24)))*smoothstep(.0,.02,abs(s.x)-.004)*smoothstep(.0,.02,abs(s.y)-.004);
+ c+=vec3(1.,.98,.94)*(.075*win+.5*max(0.,dot(n,vec2(-.55,.83))-.012));
+ if(uCo.w>.5){vec2 M=vec2(cos(uCo.x),sin(uCo.x)),N=vec2(-M.y,M.x);float m=dot(w,M)-uCo.y,q=dot(w,N)-uCw.z*sin(uCw.w*uCo.y),sp=uCw.x;
+  float e=sp>0.?abs(mod(q-uCw.y+sp*.5,sp)-sp*.5):abs(q-uCw.y);float r=max(.011,1.2*uPx);
+  c*=1.-.45*smoothstep(.05,-.01,abs(m-.05)-.05);
+  if(sp>0.){float bar=smoothstep(uPx,-uPx,abs(m-.075)-.042);vec3 wood=mix(vec3(.50,.31,.18),vec3(.72,.49,.30),vn(vec2(q*3.,m*70.)))*(1.+.35*smoothstep(.0,.045,m-.07));c=mix(c,wood,bar);}
+  c=mix(c,vec3(.13,.13,.15),smoothstep(r+uPx,r-uPx,length(vec2(m,e))));c+=.5*smoothstep(r*.45,0.,length(vec2(m,e)-r*.3));}
+ float rim=box(w,uTray-.02);float a=smoothstep(-.1,.0,rim);c*=1.-.34*a*a;
+ vec3 zinc=mix(vec3(.60,.62,.63),vec3(.84,.86,.87),smoothstep(.0,.018,rim))*(.94+.08*vn(w*vec2(3.,60.)));c=mix(c,zinc,smoothstep(-uPx,uPx,rim));
+ c*=1.-uDim;c*=1.-.6*uShow*exp(-max(0.,box(w-vec2(.03,-.045),uPp*.93))*16.);o=vec4(c+(h21(v*811.)-.5)/255.,1.);}`;
+// Resolve the print onto paper.
+const FR=HEAD+NOISE+`in vec2 v;out vec4 o;uniform sampler2D uInk;uniform float uInv;uniform vec2 uH;void main(){vec4 k=texture(uInk,v)*uInv;vec2 p=v*uH;
+ float f=.55*vn(p*vec2(130.,26.))+.45*vn(p*vec2(24.,150.)+7.);vec3 pap=vec3(.970,.956,.920)*(.975+.045*f);o=vec4(pap*(1.-k.a)+k.rgb*(.955+.09*f),1.);}`;
+const VS=HEAD+`layout(location=0) in vec2 a;out vec2 v;out vec3 n;out float h;uniform float uV,uRr,uBend,uWave,uTime,uSz,uOy,uTilt;uniform vec2 uP,uC,uH;
+void main(){v=a;float H=uP.y*2.,y0=(uV*2.-1.)*uP.y,s=(uV-a.y)*H,z=0.,y=(a.y*2.-1.)*uP.y,f=0.;
+ if(s>0.){float la=uRr*uBend;if(s<la){f=s/uRr;y=y0-uRr*sin(f);z=uRr*(1.-cos(f));}else{f=uBend;y=y0-uRr*sin(f)-(s-la)*cos(f);z=uRr*(1.-cos(f))+(s-la)*sin(f);}}
+ float x=(a.x*2.-1.)*uP.x;float wv=uWave*sin(x*2.1+uTime*.7+a.y*3.)*.035;z+=wv;n=normalize(vec3(-uWave*.075*cos(x*2.1+uTime*.7+a.y*3.),sin(f),cos(f)));
+ vec3 q=vec3(x,y+uOy,z)*uSz;q.y=q.y;float w=1.-q.z*.16;h=z;gl_Position=vec4((q.xy-uC)/uH,-clamp(q.z*.2,-.9,.9)*w,w);}`;
+const FS=HEAD+NOISE+`in vec2 v;in vec3 n;in float h;out vec4 o;uniform sampler2D uPr;uniform float uWet,uV,uFlap,uDry;uniform vec2 uP;
+void main(){vec3 L=normalize(vec3(-.35,.5,.8));vec3 N=normalize(n);bool print=!gl_FrontFacing;vec3 pr=texture(uPr,v).rgb,c;
+ float f=vn(v*uP*vec2(60.,190.));
+ if(print){c=pr*(.60+.46*abs(dot(N,L)));c+=(1.-uDry)*.10*pow(max(0.,abs(N.y*.6+N.z*.8)),24.);}
+ else{vec3 pap=vec3(.958,.945,.912)*(.98+.035*f);c=mix(pap,pr,.17*uWet)*(.66+.40*max(0.,dot(N,L)));
+  c*=1.-uFlap*.42*exp(-max(0.,v.y-uV)*9.)*step(uV,v.y);}
+ o=vec4(c,1.);}`;
+// The book.
+const VB=HEAD+`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec4 c;uniform mat4 uM;uniform float uOpen;out vec3 p,n;out vec2 v;flat out int mt;out float pt;
+const float HX=-.66,HZ=.36;
+void main(){p=a;n=b;v=c.xy;mt=int(c.z+.5);pt=c.w;if(c.w>.5){float s=sin(uOpen),k=cos(uOpen);vec2 d=vec2(p.x-HX,p.z-HZ);p.x=HX+d.x*k-d.y*s;p.z=HZ+d.x*s+d.y*k;n=vec3(n.x*k-n.z*s,n.y,n.x*s+n.z*k);}gl_Position=uM*vec4(p,1.);}`;
+const FB=HEAD+NOISE+`in vec3 p,n;in vec2 v;flat in int mt;in float pt;out vec4 o;uniform sampler2D uPr;uniform vec3 uEye,uLe,uTb;uniform float uOpen;
+float bx(vec2 q,vec2 b){q=abs(q)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
+vec3 gold(vec3 c,float k,float sp){return mix(c,vec3(.82,.62,.27)*(.75+.9*sp),k);}
+void main(){vec3 N=normalize(n),L=normalize(vec3(-.45,.5,.95)),V=normalize(uEye-p),H=normalize(L+V);float df=max(0.,dot(N,L)),sp=pow(max(0.,dot(N,H)),36.);vec3 c;float gl=.10;
+ if(mt==4){c=uTb*(.93+.1*vn(p.xy*vec2(2.,46.)))*(.85+.25*vn(p.xy*.7));
+  float d=bx(p.xy-vec2(.0,0.)-vec2(.05,-.06),vec2(.68,.91));float s=.62*exp(-max(d,0.)*7.);
+  if(uOpen>1.2){float w=-1.34*cos(uOpen),k=smoothstep(1.2,2.6,uOpen);float e=bx(p.xy-vec2(-.66-w*.5+.1,-.1),vec2(max(w*.5,.01),.9));s=max(s,k*.5*(1.-smoothstep(-.12,.34,e)));}
+  c*=1.-s;c*=1.15-.16*dot(p.xy,p.xy)*.35;o=vec4(c*(.45+.6*df),1.);return;}
+ float lth=0.;vec3 pr=texture(uPr,v).rgb;
+ if(mt==0){float cx=v.x*1.34,ce=(1.-v.x)*1.34+min(v.y,1.-v.y)*1.84,q=min(cx-.27,ce-.33);lth=smoothstep(.004,-.004,q);c=pr*(1.-.28*smoothstep(.03,.0,q));float ln=smoothstep(.0045,.002,abs(q+.028))+.6*smoothstep(.003,.001,abs(q+.043));vec3 le=uLe*(.8+.5*vn(p.xy*70.));le=gold(le,clamp(ln,0.,1.),sp*2.);c=mix(c,le,lth);gl=mix(.10,.3,lth);}
+ else if(mt==1){c=pr*.98;gl=.04;float g=smoothstep(.0,.07,v.x);c*=.62+.38*g;if(pt<.5)c*=mix(.35,1.,smoothstep(.2,2.2,uOpen));}
+ else if(mt==2){float st=vn(vec2(v.y*3.,p.z*430.));c=mix(vec3(.93,.90,.83),pr,.86)*(.80+.28*st);gl=.05;}
+ else if(mt==3){float b=1e3;for(int i=0;i<5;i++)b=min(b,abs(v.y-(.14+.18*float(i))));c=uLe*(.8+.5*vn(p.yz*70.));float r=smoothstep(.016,.004,b);c*=1.+.35*r-.4*smoothstep(.030,.018,b)*(1.-r);c=gold(c,.9*smoothstep(.0035,.0015,abs(b-.034)),sp*2.);gl=.32;}
+ else{c=mix(uLe,pr,step(.2,v.x));gl=.1;}
+ float amb=.36+.10*N.z;o=vec4(c*(amb+.60*df)+gl*sp,1.);}`;
+
+let G=null,VW=1,VH=1,S=1,free=[0,0,1,1],q=.7,hold=0;
+const view={x:0,y:0,z:1};
+function boot(){
+ const prog=(vs,fs)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);p['s'+t]=h}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error((gl.getProgramInfoLog(p)||'')+gl.getShaderInfoLog(p['s'+gl.VERTEX_SHADER])+gl.getShaderInfoLog(p['s'+gl.FRAGMENT_SHADER]));
+  const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name)}return{p,u}};
+ const hf=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+ const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,TW,TH,0,gl.RGBA,gl.FLOAT,buf);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+ const sheet=gl.createVertexArray(),nv=90,nu=24,P=[],I=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)P.push(i/nu,j/nv);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;I.push(a,b,d,a,d,c)}
+ gl.bindVertexArray(sheet);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
+ const B=book(),bv=gl.createVertexArray();gl.bindVertexArray(bv);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(B),gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});gl.bindVertexArray(null);
+ return{ink:prog(VQ,FI),tray:prog(VQ,FT),res:prog(VQ,FR),sh:prog(VS,FS),bk:prog(VB,FB),hf,tx,sheet,nI:I.length,bv,nB:B.length/10,vq:gl.createVertexArray()};
+}
+/* Boards, page block and a round spine. Each vertex: place, normal, uv, material, moves with the cover? */
+function book(){
+ const V=[],quad=(p,n,uv,m,part=0)=>{for(const i of[0,1,2,0,2,3])V.push(...p[i],...n,...uv[i],m,part)};
+ const uvs=[[0,0],[1,0],[1,1],[0,1]],flip=[[1,0],[0,0],[0,1],[1,1]];
+ const slab=(x0,x1,y0,y1,z0,z1,top,bot,side,part)=>{
+  quad([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1],uvs,top,part);quad([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],[0,0,-1],[[1,0],[0,0],[0,1],[1,1]],bot,part);
+  quad([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[1,0,0],[[.98,0],[.98,1],[1,1],[1,0]],side,part);quad([[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]],[-1,0,0],[[0,1],[0,0],[.02,0],[.02,1]],side,part);
+  quad([[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]],[0,1,0],[[1,.98],[0,.98],[0,1],[1,1]],side,part);quad([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0],[[0,0],[1,0],[1,.02],[0,.02]],side,part)};
+ slab(-.66,.68,-.92,.92,.0,.045,1,0,5,0);slab(-.64,.63,-.87,.87,.045,.355,1,1,2,0);slab(-.66,.68,-.92,.92,.36,.405,0,1,5,1);
+ const K=14,cz=.2025,r=.2025,at=k=>{const a=Math.PI*(k/K)+Math.PI/2;return[-.655+Math.cos(a)*r*.62,cz+Math.sin(a)*r,Math.cos(a),Math.sin(a)]};
+ for(let k=0;k<K;k++){const a=at(k),b=at(k+1),n=[(a[2]+b[2])/2,0,(a[3]+b[3])/2];const m=Math.hypot(n[0],n[2]);quad([[b[0],-.92,b[1]],[a[0],-.92,a[1]],[a[0],.92,a[1]],[b[0],.92,b[1]]],[n[0]/m,0,n[2]/m],[[k/K,0],[(k+1)/K,0],[(k+1)/K,1],[k/K,1]],3)}
+ quad([[-9,-9,0],[9,-9,0],[9,9,0],[-9,9,0]],[0,0,1],uvs,4);return V}
+function target(w,h,float,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(float&&G.hf)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(float&&G.hf&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){G.hf=false;return target(w,h,float,mip)}return{t,f,w,h}}
+const free1=t=>{if(t){gl.deleteTexture(t.t);gl.deleteFramebuffer(t.f)}};
+let ACC=null,PACC=null,PRT=null,accN=0,accKey='',pN=0,paper=[.9,1.2];
+function size(){
+ const w0=innerWidth,h0=innerHeight,wide=w0>=820&&w0>=h0,P=$('#panel');if(mode==='tray'){P.style.minHeight='';if(!wide)P.style.minHeight=P.offsetHeight+'px'}else if(wide)P.style.minHeight='';
+ free=wide?[0,50,w0-340,h0]:[0,50,w0,Math.max(170,h0-P.offsetHeight)];VW=free[2]-free[0];VH=free[3]-free[1];Object.assign(cv.style,{left:free[0]+'px',top:free[1]+'px',width:VW+'px',height:VH+'px'});
+ S=Math.min(VW,VH)/2;hx=VW/2/S;hy=VH/2/S;if(!G)return;
+ const r=Math.min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(VW*VH))),w=Math.round(VW*r),h=Math.round(VH*r);if(cv.width!==w||cv.height!==h||!ACC){cv.width=w;cv.height=h;free1(ACC);ACC=target(w,h,true)}accKey='';
+}
+/* screen <-> tray */
+const mid=()=>[(free[0]+free[2])/2,(free[1]+free[3])/2];
+const world=(px,py)=>{const m=mid();return[view.x+(px-m[0])/(S*view.z),view.y-(py-m[1])/(S*view.z)]};
+const camera=()=>({c:[view.x,view.y],h:[VW/2/(S*view.z),VH/2/(S*view.z)]});
+
+/* ---------- drawing ---------- */
+const bind=(u,t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u,i)};
+const tray=()=>[hx,hy];
+function front(i,f){const o=ops[i];if(!o||o.p[3]!==60)return 0;const a=o.p[0],e=Math.abs(Math.cos(a))*hx+Math.abs(Math.sin(a))*hy;return mix(-e-.12,e+o.p[4]*2.2+.25,f)}
+const fracOf=(o,f)=>o&&o.p[3]===60?ease(f)*.0+f:o&&o.p[3]<50?1-Math.pow(1-f,2.4):ease(f);
+function inkPass(cam,zoom,j){
+ const n=Math.ceil(T-1e-6),fr=n?T-(n-1):1,o=ops[n-1];gl.useProgram(G.ink.p);const u=G.ink.u;bind(u.uOps,G.tx,0);
+ if(dirty){const rows=Math.min(TH,Math.ceil(Math.max(1,ops.length)*2/TW));gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,TW,rows,gl.RGBA,gl.FLOAT,buf.subarray(0,rows*TW*4));dirty=false}
+ gl.uniform1i(u.uN,n);gl.uniform1f(u.uF,fr>=1?1:fracOf(o,fr));gl.uniform1f(u.uMc,front(n-1,fr));gl.uniform1f(u.uZoom,zoom);gl.uniform2f(u.uC,...cam.c);gl.uniform2f(u.uH,...cam.h);gl.uniform2f(u.uJ,...j);
+ gl.uniform3fv(u.uPal,[...PALS[pal].c.flatMap(hex),0,0,0]);gl.bindVertexArray(G.vq);gl.drawArrays(gl.TRIANGLES,0,3)}
+const halton=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
+const rips=Array.from({length:6},()=>[0,0,-9,0]);let ri=0;const ripple=(x,y,a)=>{rips[ri++%6]=[x,y,clock,a]};
+let clock=0,mode='tray',anim=0,V0=1,pull=0,printMix=0,open=0,openTo=0,yaw=-.35,tilt=.62,yv=0,sheetNo=0,shown=null,flat=0;
+function drawTray(cam,clear,dim){
+ const z=view.z,key=[T.toFixed(4),z,view.x,view.y,pal,cv.width,cv.height,ops.length,hold].join();const moving=key!==accKey;accKey=key;
+ let inv=1,sc=[1,1],lo=[0,0];
+ if(moving){accN=0;const w=Math.max(2,Math.round(ACC.w*q)),h=Math.max(2,Math.round(ACC.h*q));gl.bindFramebuffer(gl.FRAMEBUFFER,ACC.f);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);inkPass(cam,z,[0,0]);sc=[w/ACC.w,h/ACC.h]}
+ else{gl.bindFramebuffer(gl.FRAMEBUFFER,ACC.f);gl.viewport(0,0,ACC.w,ACC.h);const lim=G.hf?20:1;if(accN<lim){if(!accN)gl.disable(gl.BLEND);else{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)}inkPass(cam,z,[(halton(accN+1,2)-.5)/ACC.w,(halton(accN+1,3)-.5)/ACC.h]);accN++}inv=1/accN}
+ gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(G.tray.p);const u=G.tray.u;bind(u.uInk,ACC.t,0);gl.uniform1f(u.uInv,inv);gl.uniform1f(u.uTime,clock);gl.uniform1f(u.uPx,1/(S*z)/(cv.width/VW)*1.2);gl.uniform1f(u.uClear,clear);gl.uniform1f(u.uDim,dim);gl.uniform1f(u.uZoom,z);const wet=mode==='wet'||mode==='peel';gl.uniform1f(u.uGone,wet&&pull>0?(pull*2.04-1)*paper[1]:-9);gl.uniform1f(u.uShow,mode==='print'?ease(printMix):0);gl.uniform2f(u.uPp,...paper);
+ gl.uniform2f(u.uC,...cam.c);gl.uniform2f(u.uH,...cam.h);gl.uniform2f(u.uTray,...tray());gl.uniform2f(u.uLo,...lo);gl.uniform2f(u.uSc,...sc);gl.uniform4fv(u.uRip,rips.flat());
+ const n=Math.ceil(T-1e-6),o=ops[n-1],fr=T-(n-1),on=o&&o.p[3]===60&&fr<1&&mode==='tray';gl.uniform4f(u.uCo,on?o.p[0]:0,on?front(n-1,fr):0,0,on?1:0);gl.uniform4f(u.uCw,on?o.p[1]:0,on?o.p[2]:0,on?o.p[6]:0,on?o.p[7]:0);
+ gl.bindVertexArray(G.vq);gl.drawArrays(gl.TRIANGLES,0,3)}
+let skip=0;function printPass(gentle){ // a sample a frame while the sheet settles
+ const lim=G.hf?16:1;if(!PACC||pN>=lim||(gentle&&pN&&q<.75&&++skip%3))return;gl.bindFramebuffer(gl.FRAMEBUFFER,PACC.f);gl.viewport(0,0,PACC.w,PACC.h);if(!pN)gl.disable(gl.BLEND);else{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)}
+ inkPass({c:[0,0],h:paper},1.6,[(halton(pN+1,2)-.5)/PACC.w,(halton(pN+1,3)-.5)/PACC.h]);pN++;gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,PRT.f);gl.useProgram(G.res.p);bind(G.res.u.uInk,PACC.t,0);gl.uniform1f(G.res.u.uInv,1/pN);gl.uniform2f(G.res.u.uH,...paper);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,PRT.t);gl.generateMipmap(gl.TEXTURE_2D)}
+function newPrint(){paper=[hx*.93,hy*.93];if(paper[0]/paper[1]>1.45)paper[0]=paper[1]*1.45;const L=1400/Math.max(...paper),w=Math.round(paper[0]*L),h=Math.round(paper[1]*L);free1(PACC);free1(PRT);PACC=target(w,h,true);PRT=target(w,h,false,true);pN=0}
+function drawSheet(cam,o){gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(G.sh.p);const u=G.sh.u;bind(u.uPr,PRT.t,0);const s={uV:1,uRr:.2,uBend:0,uWave:0,uTime:clock,uSz:1,uOy:0,uTilt:0,uWet:0,uFlap:0,uDry:0,...o};for(const k in s)u[k]&&gl.uniform1f(u[k],s[k]);gl.uniform2f(u.uP,...paper);gl.uniform2f(u.uC,...cam.c);gl.uniform2f(u.uH,...cam.h);gl.bindVertexArray(G.sheet);gl.drawElements(gl.TRIANGLES,G.nI,gl.UNSIGNED_SHORT,0);gl.disable(gl.DEPTH_TEST)}
+function drawBook(){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);const tb=hex(PALS[pal].leather).map((c,i)=>c*.55+[.16,.16,.17][i]);gl.clearColor(...tb.map(c=>c*.7),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+ const fh=VH,fw=VW,op=clamp(open/2.7,0,1),need=Math.max(mix(2.02,3.4,ease(op))/fw,mix(2.5,2.75,op)/fh),D=need*VH*1.62,cx=-.60*ease(op),cp=Math.cos(tilt),sp=Math.sin(tilt),e=[cx+D*sp*Math.sin(yaw),-D*sp*Math.cos(yaw),.15+D*cp],F=[cx,0,.15];
+ const nrm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const f=nrm(F.map((x,i)=>x-e[i])),r=nrm(cr(f,[Math.sin(yaw)*-0,0,1].map((x,i)=>i===2?1:x))),up=cr(r,f),k=3.24,A=VW/VH,n=.2,fa=40;
+ const row=(v,s)=>[...v.map(x=>x*s),-dt(v,e)*s],X=row(r,k/A),Y=row(up,k),W=[...f,-dt(f,e)],Z=W.map((x,i)=>x*(fa+n)/(fa-n)-(i===3?2*fa*n/(fa-n):0));
+ const M=[];for(let c=0;c<4;c++)M.push(X[c],Y[c],Z[c],W[c]);
+ gl.useProgram(G.bk.p);const u=G.bk.u;gl.uniformMatrix4fv(u.uM,false,M);gl.uniform3f(u.uEye,...e);gl.uniform3f(u.uLe,...hex(PALS[pal].leather));gl.uniform3f(u.uTb,...tb);gl.uniform1f(u.uOpen,open);bind(u.uPr,PRT.t,0);gl.bindVertexArray(G.bv);gl.drawArrays(gl.TRIANGLES,0,G.nB);gl.disable(gl.DEPTH_TEST)}
+function draw(){
+ if(mode==='book')return printPass(true),drawBook();
+ const cam=camera(),away=0;if(mode!=='tray')printPass(true);
+ drawTray(cam,mode==='print'?1:away,.5*(mode==='print'?printMix:0));if(mode==='tray')return;
+ if(mode==='lay')drawSheet(cam,{uV:V0,uRr:.55,uBend:.95,uWet:clamp((anim-.8)*1.4,0,1),uFlap:.3,uOy:(1-ease(clamp(anim*1.6,0,1)))*(hy*2.4),uDry:0});
+ else if(mode==='wet'||mode==='peel')drawSheet(cam,{uV:pull*1.02,uRr:mix(.13,.2,pull),uBend:mix(1.2,2.72,clamp(pull*5,0,1))*(pull>0?1:0),uWet:1,uFlap:clamp(pull*6,0,1)});
+ else{const e=ease(printMix);drawSheet(cam,{uV:1.02,uRr:mix(.2,.0008,e),uBend:mix(2.72,Math.PI,e),uOy:mix(0,-2*paper[1]*1.02,e),uSz:mix(1,.93,e),uWave:e,uDry:clamp(anim*.12,0,1)})}
+}
+
+/* ---------- the clock ---------- */
+function advance(dt){
+ if(scrub||T===goal)return;const dir=goal>T?1:-1;let s=speed;if(!s){let w=0;for(let i=Math.floor(T);i<goal;i++)w+=ops[i].d;s=Math.max(1,w/.45)}let left=dt*s,guard=0;
+ while(left>1e-9&&T!==goal&&guard++<800){const i=dir>0?Math.floor(T+1e-9):Math.ceil(T-1e-9)-1,o=ops[i];if(!o){T=goal;break}const room=dir>0?(i+1-T)*o.d:(T-i)*o.d,fresh=dir>0?T-i<1e-6:i+1-T<1e-6;
+  if(fresh){if(o.p[3]<50){if(o.p[2]>.05||Math.random()<.4)ripple(o.p[0],o.p[1],Math.min(1,o.p[2]*4));sound.plip(o.p[2])}else if(o.p[3]===60)sound.swish(o.d/s)}
+  if(room<=left){T=dir>0?i+1:i;left-=room}else{T+=dir*left/o.d;left=0}}
+ if(T===goal){speed=0;if(auto){auto=false;say('')}sync()}
+}
+let turned=false,undone=false,hintT=0,scrub=false,auto=false,last=0,slow=0,said='';
+function tick(t){requestAnimationFrame(tick);const raw=(t-last)/1000;last=t;if(document.hidden||!G)return;const dt=clamp(raw,0,.05);clock+=dt;stepAll(dt);
+ const busy=accN===0;draw();if(raw<.4&&busy&&mode==='tray'){slow=mix(slow,raw,.12);if(slow>.026){q=Math.max(.42,q*.93);slow=.019}else if(slow<.0178&&q<1){q=Math.min(1,q*1.02)}}
+}
+function stepAll(dt){
+ if(hold){const o=ops[hold.i];if(o){hold.t+=dt;o.p[2]=Math.min(.62,Math.sqrt(hold.a+.05*Math.max(0,hold.t-.16)));put(hold.i,o)}}
+ advance(dt);anim+=dt;if(said&&!auto&&clock>hintT)say('');
+ if(mode==='lay'){V0=1-ease(clamp((anim-.45)/1.25,0,1));if(anim>1.9){mode='wet';panel('wet');pull=0;sound.pat()}}
+ if(mode==='wet'&&!peeling&&pull>0){pull=pull>.42?pull:Math.max(0,pull-dt*2);if(pull>.42)mode='peel'}
+ if(mode==='peel'&&!peeling){pull=Math.min(1,pull+dt*(calm?9:.75));if(pull>=1){mode='print';anim=0;printMix=0;finish()}}
+ if(mode==='print')printMix=Math.min(1,printMix+dt*(calm?9:1.1));
+ if(mode==='book'){open+=(openTo-open)*(1-Math.exp(-dt*(calm?60:2.1)));yaw+=yv*dt;if(!turned)yaw+=((openTo?-.1:-.35)-yaw)*(1-Math.exp(-dt*1.8));yv*=Math.exp(-dt*3)}
+ if(!scrub){const v=ops.length?Math.round(T/ops.length*1000):0;if(+$('#time').value!==v)$('#time').value=v}
+ $('#lens').hidden=!(mode==='tray'&&view.z>1.02);if(view.z>1.02)$('#lens').textContent='Zoom out from '+(view.z<10?view.z.toFixed(1):Math.round(view.z))+'×';
+}
+
+/* ---------- the hand ---------- */
+let tool='drop',ink=1,teeth='fine',tip=.055,stroke=null,peeling=null;const pts=new Map();let pin=null;
+const takeOver=()=>{auto=undone=false;speed=0;cut();goal=ops.length;if(said)say('')};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);sound.wake();
+ if(mode==='book'){yv=0;turned=true;return}if(mode==='wet'){peeling={y:e.clientY,p:pull};return}if(mode!=='tray')return;
+ if(pts.size===2){if(hold||stroke){if(hold&&hold.t<.3){ops.length=hold.i;T=Math.min(T,ops.length);goal=ops.length}hold=0;stroke=null}pin=null;return}if(pts.size>2)return;
+ const[x,y]=world(e.clientX,e.clientY),k=1/Math.sqrt(view.z);takeOver();
+ if(tool==='drop'){const r=rnd(.095,.13)*k;if(drop(x,y,r,ink,.32))hold={i:ops.length-1,t:0,a:r*r};goal=ops.length}
+ else if(tool==='spat'){const g=++gid;for(let i=0;i<18;i++){const a=rnd(TAU),d=Math.sqrt(rnd())*.42*k;drop(x+Math.cos(a)*d,y+Math.sin(a)*d,rnd(.016,.058)*k,ink,.035,g)}goal=ops.length}
+ else stroke={x,y,x0:x,y0:y,px:e.clientX,py:e.clientY,g:++gid,k};sync()});
+cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(mode==='book'){yaw-=dx*.008;yv=-dx*.25;tilt=clamp(tilt-dy*.006,.12,1.25);return}
+ if(peeling){pull=clamp(peeling.p+(peeling.y-e.clientY)/((free[3]-free[1])*.95),0,1);if(pull>=1){peeling=null;mode='peel'}return}
+ if(mode!=='tray')return;
+ if(pts.size===2){const p=[...pts.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),cx=(p[0][0]+p[1][0])/2,cy=(p[0][1]+p[1][1])/2;if(pin)zoomAt(cx,cy,d/pin[0],cx-pin[1],cy-pin[2]);pin=[d,cx,cy];return}
+ if(tool==='pin'&&stroke){const[x,y]=world(e.clientX,e.clientY),w=tip*stroke.k,L=Math.hypot(x-stroke.x,y-stroke.y);if(L>w*.5){cut();line(stroke.x,stroke.y,x,y,w,.01,stroke.g);goal=ops.length;stroke.x=x;stroke.y=y;sync()}}});
+const lift=e=>{if(!pts.delete(e.pointerId))return;pin=null;hold=0;if(peeling){peeling=null;if(pull>.42)mode='peel';return}
+ if(stroke&&tool==='comb'&&mode==='tray'){let dx=e.clientX-stroke.px,dy=stroke.py-e.clientY;if(Math.hypot(dx,dy)>14){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;pullComb(a,stroke)}else say('Swipe to pull the comb across.')}if(stroke&&tool==='pin'&&mode==='tray'&&ops.length){cut();fence(stroke.g);goal=ops.length}stroke=null;sync()};
+cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(mode==='tray')zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0016),0,0)},{passive:false});
+function zoomAt(px,py,f,dx,dy){const a=world(px-dx,py-dy);view.z=clamp(view.z*f,1,400);const b=world(px,py);view.x+=a[0]-b[0];view.y+=a[1]-b[1];const l=1-1/view.z;view.x=clamp(view.x,-hx*l,hx*l);view.y=clamp(view.y,-hy*l,hy*l)}
+$('#lens').onclick=()=>{const z0=view.z,t0=performance.now();const go=()=>{if(!(view.z>1))return;const t=clamp((performance.now()-t0)/700,0,1),z=Math.exp(Math.log(z0)*(1-ease(t)));const f=(z-1)/(view.z-1||1);view.x*=clamp((1-1/z)/(1-1/view.z),0,1);view.y*=clamp((1-1/z)/(1-1/view.z),0,1);view.z=z;if(t<1)requestAnimationFrame(go);else Object.assign(view,{x:0,y:0,z:1})};go()};
+function pullComb(a,s){cut();const N=[-Math.sin(a),Math.cos(a)],off=s?s.x0*N[0]+s.y0*N[1]:0,k=s?s.k:1;
+ if(teeth==='fine')comb(a,.085*k,off,.32*k,.016*k);else if(teeth==='wide')comb(a,.32*k,off,.46*k,.06*k);else if(teeth==='one')comb(a,0,off,.55*k,.035*k);else{const g=++gid;comb(a,.42*k,off,.34*k,.03*k,.1*k,TAU/(.62*k),1.5,g);comb(a,.42*k,off+.21*k,.34*k,.03*k,-.1*k,TAU/(.62*k),1.5,g)}
+ speed=0;goal=ops.length;if(ops.length)speed=1.05;sync()}
+
+/* ---------- panel ---------- */
+const say=t=>{said=t;hintT=clock+4.5;const s=$('#say');if(t)s.textContent=t;s.classList.toggle('off',!t)};
+const panel=m=>{$$('#panel>div').forEach(d=>d.hidden=d.dataset.m!==m);if(m==='tray'||m==='print'||m==='book')requestAnimationFrame(()=>{size();draw()})};
+function sync(){$('#undo').disabled=!T&&!ops.length;$('#rew').textContent=goal<T?'Stop':T<ops.length&&!auto&&T===goal?(undone?'Redo':'Play'):speed&&goal>T&&!auto?'Stop':'Rewind';$('#bline').hidden=!sheets.length}
+const press=(q,k,v)=>$$(q).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v)));
+function pots(){$('#pots').innerHTML=PALS[pal].c.map((c,i)=>`<button class="pot" data-i="${i}" style="--c:${c}" aria-label="Ink ${i+1}"></button>`).join('')+'<button class="pot gall" data-i="6" aria-label="Clear: pushes ink away without adding any"></button>';press('#pots .pot','i',ink)}
+$('#pots').onclick=e=>{const b=e.target.closest('.pot');if(!b)return;ink=+b.dataset.i;press('#pots .pot','i',ink);if(ink===6)say('Clear. It pushes ink aside and leaves bare water.');else if(said)say('')};
+$('.tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.t;press('.tools button','t',tool);$('#pots').hidden=tool==='pin'||tool==='comb';$('#teeth').hidden=tool!=='comb';$('#tips').hidden=tool!=='pin';
+ say({drop:'Tap for a drop. Hold and it keeps spreading.',spat:'Tap to flick a brush full of drops.',pin:'Drag to draw a point through the ink.',comb:'Swipe any way to pull the comb across.'}[tool])};
+$('#teeth').onclick=e=>{const b=e.target.closest('button');if(b){teeth=b.dataset.c;press('#teeth button','c',teeth)}};
+$('#tips').onclick=e=>{const b=e.target.closest('button');if(b){tip=+b.dataset.w;press('#tips button','w',b.dataset.w)}};
+$('#undo').onclick=()=>{auto=false;const n=Math.ceil(goal<T?goal:Math.min(T,ops.length)-1e-6);if(!n)return;const g=ops[n-1].g;let i=n;while(i&&ops[i-1].g===g)i--;speed=0;goal=i;let w=0;for(let k=i;k<n;k++)w+=ops[k].d;speed=Math.max(1,w/.6);undone=true;say('');sync()};
+$('#rew').onclick=()=>{auto=false;const l=$('#rew').textContent;if(l==='Stop'){goal=T=Math.round(T);speed=0}else if(l==='Play'){goal=ops.length;speed=total()/7;say('')}else if(l==='Redo'){goal=ops.length;speed=0;undone=false}else if(ops.length){undone=false;goal=0;speed=total()/7;say('Running every move backwards.')}sync()};
+const tm=$('#time');tm.addEventListener('input',()=>{auto=undone=false;scrub=true;speed=0;T=goal=tm.value/1000*ops.length;say('');sync()});tm.addEventListener('change',()=>{scrub=false;goal=T;sync()});
+$('#pats').innerHTML=$('#pats2').innerHTML=PATS.map((p,i)=>`<button data-i="${i}"><b>${p[0]}</b><small>${p[1]}</small></button>`).join('');
+$('#pals').innerHTML=PALS.map((p,i)=>`<button data-i="${i}"><i>${p.c.map(c=>`<u style="background:${c}"></u>`).join('')}</i><b>${p.name}</b></button>`).join('');
+const shut=d=>d.close();$$('[data-shut]').forEach(b=>b.onclick=()=>shut(b.closest('dialog')));$$('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
+$('#bpat').onclick=()=>$('#dpat').showModal();$('#bpal').onclick=()=>$('#dpal').showModal();$('#babout').onclick=()=>$('#about').showModal();
+$('#pats').onclick=$('#pats2').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dpat').close();Object.assign(view,{x:0,y:0,z:1});play(+b.dataset.i,+b.dataset.i===5?12:9);auto=true;sync()};
+$('#pals').onclick=e=>{const b=e.target.closest('button');if(!b)return;pal=+b.dataset.i;store.set('pal',pal);pots();shut($('#dpal'))};
+
+/* ---------- paper ---------- */
+let sheets=store.get('sheets')||[];if(!Array.isArray(sheets))sheets=[];
+$('#lay').onclick=()=>{if(!T){say('Put some ink on the water first.');return}auto=false;goal=T=Math.ceil(T-1e-6);speed=0;hold=0;cut();goal=T;Object.assign(view,{x:0,y:0,z:1});newPrint();mode='lay';anim=0;V0=1;pull=0;shown=null;say('');sound.pat()};
+$('#peel').onclick=()=>{peeling=null;pull=Math.max(pull,.01);mode='peel';sound.rustle()};
+const moves=o=>new Set(o.map(x=>x.g)).size;
+function thumb(w){const k=PRT.w/PRT.h,W=k>1?w:Math.round(w*k),Hh=k>1?Math.round(w/k):w,t=target(W,Hh,false);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,PRT.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,t.f);gl.blitFramebuffer(0,0,PRT.w,PRT.h,0,0,W,Hh,gl.COLOR_BUFFER_BIT,gl.LINEAR);const d=new Uint8ClampedArray(W*Hh*4);gl.bindFramebuffer(gl.FRAMEBUFFER,t.f);gl.readPixels(0,0,W,Hh,gl.RGBA,gl.UNSIGNED_BYTE,d);free1(t);gl.bindFramebuffer(gl.FRAMEBUFFER,null);const c=document.createElement('canvas');c.width=W;c.height=Hh;c.getContext('2d').putImageData(new ImageData(d,W,Hh),0,0);return c} // rows run bottom-up, which is the way the sheet looks once it is turned over
+function finish(){
+ if(!shown){const s={n:(store.get('n')||0)+1,pal,hx,hy,ops:ops.map(o=>[o.p.map(x=>+x.toFixed(5)),o.d,o.g])};store.set('n',s.n);for(let i=pN;i<2;i++)printPass();s.img=thumb(220).toDataURL('image/jpeg',.8);sheets.unshift(s);sheets.length=Math.min(12,sheets.length);store.set('sheets',sheets);shown=s}
+ $('#ptitle').textContent='Sheet '+shown.n;const m=moves(ops);$('#pnote').textContent=`Turned over, a print is the mirror image of its tray. ${m} move${m===1?'':'s'} made it, and it’s kept under Sheets.`;panel('print');sync()}
+function fresh(){mode='tray';ops.length=0;T=goal=0;speed=0;shown=null;accKey='';panel('tray');say('A clean tray.');sync()}
+$('#again').onclick=$('#again2').onclick=fresh;
+$('#refl').onclick=()=>{mode='tray';T=0;goal=ops.length;speed=total()/7;accKey='';auto=true;shown=null;panel('tray');say('Floating it again, move by move.');sync()};
+$('#bind').onclick=()=>{mode='book';turned=false;open=0;openTo=0;yaw=-.35;tilt=.62;panel('book');$('#cover').textContent='Open the cover';sound.thump()};
+$('#cover').onclick=()=>{openTo=openTo?0:2.72;$('#cover').textContent=openTo?'Close the cover':'Open the cover';sound.rustle()};
+$('#unbind').onclick=()=>{mode='print';printMix=1;anim=8;panel('print')};
+const settled=()=>new Promise(done=>{const f=()=>pN>=(G&&G.hf?16:1)?done():requestAnimationFrame(f);f()});
+$('#pic').onclick=async()=>{await settled();thumb(1500).toBlob(b=>{const u=URL.createObjectURL(b);$('#shot img').src=u;$('#dl').href=u;$('#dl').hidden=framed;$('#shot').showModal()},'image/png')};
+$('#bline').onclick=()=>{const w=$('#sheets');w.textContent='';sheets.forEach(s=>{const b=document.createElement('button'),i=new Image(),t=document.createElement('b');i.src=String(s.img).startsWith('data:image/')?s.img:'';i.alt='';t.textContent='Sheet '+Number(s.n);b.append(i,t);b.onclick=()=>{shut($('#dline'));load(s)};w.append(b)});$('#dline').showModal()};
+function load(s){pal=clamp(s.pal|0,0,PALS.length-1);pots();ops=[];s.ops.slice(0,MAX).forEach(o=>push(o[0].map(Number),+o[1]||.1,o[2]));gid=Math.max(gid,...ops.map(o=>o.g|0));T=goal=ops.length;speed=0;const a=hx,b=hy;hx=+s.hx||hx;hy=+s.hy||hy;newPrint();hx=a;hy=b;const f=Math.min(1,hx*.95/paper[0],hy*.95/paper[1]);shown=s;mode='print';printMix=1;anim=9;finish()}
+
+/* ---------- sound: soft and low ---------- */
+const sound={on:false,c:null,t:0,
+ wake(){if(this.on&&this.c.state!=='running')this.c.resume()},
+ toggle(){this.on=!this.on;if(this.on&&!this.c){const A=self.AudioContext||self.webkitAudioContext;if(!A){this.on=false;return}const c=this.c=new A(),m=this.m=c.createGain(),l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=1500;l.Q.value=.3;m.gain.value=.8;m.connect(l).connect(c.destination);const n=c.sampleRate*2,b=this.b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y+=(Math.random()*2-1-y)*.12;d[i]=y*2}}this.wake?.();$('#bsnd').textContent=this.on?'Sound on':'Sound off';$('#bsnd').setAttribute('aria-pressed',this.on);if(this.on)this.plip(.1)},
+ plip(r){if(!this.on)return;const c=this.c,t=c.currentTime;if(t-this.t<.05)return;this.t=t;const o=c.createOscillator(),g=c.createGain(),f=clamp(300*Math.pow(.1/Math.max(r,.02),.42),190,620)*rnd(.94,1.06);o.frequency.setValueAtTime(f*.72,t);o.frequency.exponentialRampToValueAtTime(f*1.12,t+.07);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.012);g.gain.setTargetAtTime(0,t+.03,.045);o.connect(g).connect(this.m);o.start(t);o.stop(t+.4)},
+ hush(d,f,v){if(!this.on)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.b;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=.6;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.linearRampToValueAtTime(0,t+d);s.connect(b).connect(g).connect(this.m);s.start(t,rnd(1));s.stop(t+d+.05)},
+ swish(d){this.hush(clamp(d,.3,2),420,.2)},pat(){this.hush(.5,260,.3)},rustle(){this.hush(.7,800,.16)},
+ thump(){if(!this.on)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(70,t+.12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.setTargetAtTime(0,t+.03,.06);o.connect(g).connect(this.m);o.start(t);o.stop(t+.5)}};
+$('#bsnd').onclick=()=>sound.toggle();
+
+/* ---------- start ---------- */
+{const p=store.get('pal');if(Number.isInteger(p)&&PALS[p])pal=p}
+pots();press('.tools button','t',tool);press('#teeth button','c',teeth);press('#tips button','w','.055');size();
+if(!gl)say('This browser can’t draw the tray. It needs WebGL 2.');
+else{G=boot();size();new ResizeObserver(()=>{size();draw()}).observe($('#panel'));addEventListener('resize',()=>{size();draw()});document.fonts?.ready.then(size);
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G=null});cv.addEventListener('webglcontextrestored',()=>{ACC=PACC=PRT=null;G=boot();dirty=true;size();if(mode!=='tray')fresh()});
+ play(0,calm?.01:9);auto=true;sync();requestAnimationFrame(tick)}
+self.cloudPaper={sound,step:stepAll,draw,play:i=>{play(i);auto=true},get s(){return{T,n:ops.length,goal,mode,q,pull,accN,view:{...view},hx,hy}},end(){T=goal=ops.length;auto=false;say('')},view};
+}
+</script>
+</body>
+</html>

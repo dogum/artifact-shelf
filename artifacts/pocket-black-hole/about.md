@@ -5,6 +5,7 @@ shelf: simulations
 tags: [black-hole, general-relativity, ray-tracing, gravitational-lensing, astronomy, webgl]
 made: 2026-11-09
 status: published
+featured: true
 autorun: true
 capture_motion: reduce
 capture_wait: 6000

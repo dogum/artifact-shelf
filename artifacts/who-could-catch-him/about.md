@@ -6,6 +6,7 @@ stage: tall
 tags: [monte-carlo, aging-curves, poisson-process, backtesting, hockey, sports-analytics]
 made: 2026-11-03
 status: published
+featured: true
 autorun: true
 capture_wait: 15000
 ---
