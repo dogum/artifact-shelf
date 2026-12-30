@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After infinity</title>
+<meta name="claude:search" content="An interactive four-dimensional film about the singularity. In 1960 an equation said human population would reach infinity on Friday 13 November 2026; this page shows what lies past that date. Every point of light is one million people ever born. You step through the story, turn the globe through time with a dial, pass through infinity, then explore freely. Dark, glowing particles that turn to ink on a white page. Also: 4D visualization, Hopf fibration, history of humanity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Instrument+Sans:wght@400..600&display=swap">
+<style>
+/* One palette for the whole page in both themes: light on dark before infinity, ink on a blank page after it. */
+:root{--bg:#120811;--ink:#fff3ee;--soft:#d9bfc4;--line:#ffffff38;--hot:#ff6a4d;--on-hot:#1b0710}
+body[data-side=after]{--bg:#ffffff;--ink:#1d0a18;--soft:#5c4553;--line:#1d0a1838;--hot:#c22a16;--on-hot:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+body[data-side=after]{color-scheme:light}
+h1,h2{font-family:Anybody,"Eurostile","Arial Narrow",sans-serif;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-side="before">
+
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#scrim{position:fixed;inset:auto 0 0;height:calc(var(--cap,46vh) + 70px);pointer-events:none;background:linear-gradient(to top,var(--bg) calc(var(--cap,46vh) - 60px),transparent)}
+#axis{position:fixed;inset:0;pointer-events:none;font-size:13px;font-weight:500;color:var(--soft);opacity:0}
+#axis span{position:absolute;left:16px;top:0;white-space:nowrap;display:flex;align-items:center;gap:8px;transform:translateY(-200px)}
+#axis span::after{content:"";width:18px;height:1px;background:var(--line)}
+#top{position:fixed;top:0;right:0;left:0;padding:8px 10px;display:flex;justify-content:flex-end;gap:2px;z-index:3}
+#top button{padding:0 10px;font-size:14px;font-weight:500;color:var(--soft)}
+#top button:hover{color:var(--ink)}
+#ui{position:fixed;inset:auto 0 0;padding:0 20px max(14px,env(safe-area-inset-bottom));z-index:2;display:grid;gap:14px;pointer-events:none}
+#ui>*{pointer-events:auto}
+#caps{display:grid;align-items:end;pointer-events:none}
+#caps section{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
+#caps section.on{opacity:1;visibility:visible;transform:none;transition-delay:.35s,.35s,.35s;pointer-events:auto}
+#caps h1{font-size:clamp(40px,13.2vw,92px);line-height:.98;font-weight:560;font-stretch:78%;letter-spacing:-.015em}
+#caps h1 b{display:block;font-weight:inherit;white-space:nowrap}
+#caps h2{font-size:clamp(27px,7.6vw,44px);line-height:1.06;font-weight:540;font-stretch:84%;letter-spacing:-.01em;max-width:17em}
+#caps p{margin:10px 0 0;max-width:36em;color:var(--soft);text-wrap:pretty}
+#caps .eq{color:var(--ink);font-family:Anybody,sans-serif;font-stretch:80%;font-weight:450;font-size:16px}
+#caps .eq sup{font-size:.72em;line-height:0}
+.count{display:flex;gap:28px;margin-top:12px}
+.count div{font:540 clamp(21px,5.8vw,30px)/1.1 Anybody,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums}
+.count small{display:block;font:400 14px/1.4 "Instrument Sans",sans-serif;color:var(--soft)}
+.go{background:var(--hot);color:var(--on-hot);border-radius:99px;padding:0 24px;font-weight:600;min-height:48px;transition:transform .15s}
+.go:active{transform:scale(.96)}
+.quiet{padding:0 14px;color:var(--soft);font-weight:500}
+#start{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:18px}
+#nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+#nav .quiet{padding:0 8px 0 0}
+#prog{display:flex;gap:4px}
+#prog i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background .4s}
+#prog i.done{background:var(--ink)}
+@media (min-width:760px) and (min-aspect-ratio:21/20){
+ #scrim{inset:0 auto 0 0;width:56%;height:auto;background:linear-gradient(to right,var(--bg) 30%,transparent)}
+ #ui{inset:auto auto 0 0;width:min(44%,560px);padding:0 0 5vh 4vw}
+ #caps h1{font-size:clamp(52px,6.6vw,104px)}#caps h2{font-size:clamp(32px,3.4vw,52px)}
+ #axis span{left:47%}
+}
+</style>
+<canvas id="view" aria-label="A four-dimensional cloud of points. Each point is one million people. Drag to look around."></canvas>
+<div id="scrim"></div>
+<div id="axis" aria-hidden="true"></div>
+<div id="top"><button id="snd" aria-pressed="false" hidden>Sound off</button><button id="info">What’s real here</button></div>
+
+<main id="ui">
+ <div id="caps" aria-live="polite">
+  <section class="on">
+   <h1><b><span class="days">46 days</span></b><b>after infinity</b></h1>
+   <p>In 1960, three scientists fitted a curve to two thousand years of human population. It reached infinity on Friday 13 November 2026. That Friday has passed. This is the other side, in four dimensions.</p>
+   <div id="start"><button class="go" id="begin">Begin</button><button class="quiet" id="mute">Begin without sound</button></div>
+  </section>
+  <section><h2>This point of light is one million people.</h2><p>The first million of us, born in Africa over tens of thousands of years.</p></section>
+  <section><h2>And this is everyone.</h2><p>Every point is another million, lit where and when they were born.</p>
+   <div class="count"><div><small>Year</small><span id="yr">190,000 BCE</span></div><div><small>Born so far</small><span id="born">1 million</span></div></div></section>
+  <section><h2>Now make time a direction.</h2><p>The small Earths inside are the same size as the big one. They are only further away, in the past.</p></section>
+  <section><h2>Turn it 90° through time.</h2><p>Nothing in it moved. The Earth became its own history, first people at the bottom, now at the top. Slide the dial to turn it yourself.</p></section>
+  <section><h2>More people had more ideas. More ideas fed more people.</h2><p>A loop like that reaches infinity on a date. The pale curve is the 1960 equation.</p><p class="eq">people = 179 billion ÷ (2026.87 − year)<sup>0.99</sup></p></section>
+  <section><h2>Then the loop came loose.</h2><p>Our growth rate peaked in 1963 and has fallen since. When the Friday came there were 8.3 billion of us, lit here, and we went on with the weekend.</p></section>
+  <section><h2>Now ideas have a new way to multiply.</h2><p>Machines that learned from all of us have begun to make ideas too, with no one needing to be born. The loop could close again.</p></section>
+  <section><h2>Every place on Earth is now a ring holding all of its time.</h2><p>Each ring passes through every other ring exactly once. No one here is out of anyone’s reach. Only four dimensions have room for this shape.</p></section>
+  <section><h2>In four dimensions, infinity is a single point.</h2><p>Which means you can go through it.</p></section>
+  <section><h2>A singularity is where an equation stops knowing what comes next.</h2><p>For two thousand years our past could predict us. We are <span class="days">46 days</span> beyond the last thing it had to say.</p></section>
+  <section><h2>Since you opened this, <span id="babies">0</span> people have been born.</h2><p>Each new dot is one of them. None of them are on the curve. The page above them is blank.</p></section>
+  <section id="free">
+   <div class="chips" role="group" aria-label="View"></div>
+   <label for="year"><span id="ylab">Light up the year you were born</span><button id="yclr" hidden>Clear</button></label>
+   <input id="year" type="range" min="0" max="1000" value="878" aria-describedby="ylab">
+  </section>
+ </div>
+
+<style>
+#dial,#nav,#top,#view{user-select:none;-webkit-user-select:none}
+#dial{height:46px;border-radius:12px;position:relative;overflow:hidden;touch-action:none;cursor:ew-resize;border:1px solid var(--line)}
+#dial i{position:absolute;inset:0 -40px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10px) 0 100%/40px 12px repeat-x}
+#dial::after{content:"";position:absolute;left:50%;bottom:0;width:3px;height:22px;margin-left:-1.5px;background:var(--hot);border-radius:2px 2px 0 0}
+#dial span{position:absolute;inset:4px 0 auto;text-align:center;font-size:13px;font-weight:500;color:var(--soft)}
+#dial.used span{opacity:.75}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{border:1px solid var(--line);border-radius:99px;padding:0 15px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#free label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-weight:500;line-height:1.35}
+#yclr{color:var(--soft);padding:0 0 0 10px}
+#year{width:100%;height:32px;margin:0;accent-color:var(--hot);touch-action:none}
+#about{border:0;padding:0;margin:auto;width:min(620px,calc(100% - 24px));max-height:86%;border-radius:18px;background:#fff;color:#1d0a18;color-scheme:light}
+#about::backdrop{background:#120811cc}
+#about div{padding:24px 22px 28px}
+#about h2{font-size:30px;font-stretch:84%;font-weight:560}
+#about h3{margin:20px 0 2px;font-size:16px;font-weight:600}
+#about p{margin:0;color:#4a3542}
+#about a{color:#a82412}
+#about .go{margin-top:24px}
+#fail{position:fixed;inset:30% 20px auto;text-align:center;color:var(--soft)}
+</style>
+ <div id="dial" role="slider" tabindex="0" aria-label="Turn in the fourth dimension" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" hidden><i></i><span>Slide to turn through time</span></div>
+ <nav id="nav" hidden><button class="quiet" id="back">Back</button><div id="prog"></div><button class="go" id="next">Next</button></nav>
+</main>
+
+<dialog id="about" aria-labelledby="abt"><div>
+ <h2 id="abt">What’s real here</h2>
+ <h3>The date</h3><p>Heinz von Foerster, Patricia Mora and Lawrence Amiot published it in <a href="https://doi.org/10.1126/science.132.3436.1291">Science in November 1960</a>. Their fit gave 2026.87, give or take about five and a half years. Picking that Friday was partly a joke: 13 November was von Foerster’s birthday.</p>
+ <h3>The people</h3><p>Each point stands for one million births, <span id="npts">about 117,600</span> points in all. Dates follow the <a href="https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/">Population Reference Bureau’s estimate</a>, with <a href="https://ourworldindata.org/births-and-deaths">UN birth totals</a> since 1950 and 4.2 births a second today. Prehistoric figures are the least certain part, and other estimates run much lower.</p>
+ <h3>The places</h3><p>A rough sketch of where people lived in each era, made from general history. It isn’t a census. Trust the continents, not the individual dots.</p>
+ <h3>The fourth dimension</h3><p>Every point has four coordinates and is turned by true four-dimensional rotation, then projected to your screen. The rings are the Hopf fibration, found by Heinz Hopf in 1931. That they are all linked, and that infinity becomes one point, are exact results.</p>
+ <h3>The scales</h3><p>Time is compressed: each step toward now covers fewer years. In the curve view, the area of each slice is the number of people alive.</p>
+ <h3>The loop</h3><p>Economists including Michael Kremer and <a href="https://www.nber.org/papers/w7375">Charles Jones</a> have argued that people make ideas and ideas support more people. <a href="https://coefficientgiving.org/research/modeling-the-human-trajectory/">David Roodman</a> explores what follows if machines join in. That machines will close the loop is an open question, not a finding.</p>
+ <h3>So, have we reached the singularity?</h3><p>There is no agreed test. What is certain is that the one with a date on it has come and gone.</p>
+ <button class="go" id="shut">Close</button>
+</div></dialog>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
+
+/* ---------- dates ---------- */
+const opened=Date.now(),BPS=4.2;
+{ const d=new Date(),n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,10,13))/864e5);
+  if(n>0)$$('.days').forEach(e=>e.textContent=n.toLocaleString('en-US')+(n===1?' day':' days')); }
+const T0=2026.87,NOW=Math.max(2026.9,(()=>{const d=new Date(),y=d.getFullYear();return y+(d-new Date(y,0,1))/(new Date(y+1,0,1)-new Date(y,0,1))})());
+
+/* ---------- time and population: PRB 2022 table ---------- */
+const FIRST=-190000,E=10,SPAN=Math.log((NOW-FIRST+E)/E);
+const uOf=t=>1-Math.log((NOW-t+E)/E)/SPAN, tOf=u=>NOW+E-E*Math.exp((1-u)*SPAN);
+const Y=[FIRST,-50000,-8000,1,1200,1650,1750,1850,1900,1950,2000,2010,2022.5,NOW];
+const POP=[2,2e6,5e6,3e8,4.5e8,5e8,7.95e8,1.265e9,1.656e9,2.499e9,6.149e9,6.986e9,7.9635e9,7.9635e9+(NOW-2022.5)*7.5e7];
+const BIRTHS=[7856.1,1137.79,46025.33,26591.34,12782.0,3171.93,4046.24,2900.24,3390.2,6064.99,1364.0,1690.28,(NOW-2022.5)*BPS*31.5576];
+const popAt=t=>{let i=0;while(i<Y.length-2&&t>Y[i+1])i++;const f=clamp((t-Y[i])/(Y[i+1]-Y[i]),0,1);return Math.exp(mix(Math.log(POP[i]),Math.log(POP[i+1]),f))};
+const flareAt=t=>Math.sqrt(popAt(t)/POP[POP.length-1]);
+const UN=[[1950,91.8],[1952,97.4],[1990,143.5],[2000,134],[2012,146.1],[2024,132.4],[2100,132.4]]; // millions a year
+const birthsPerYear=t=>{if(t>=1950){let i=0;while(t>UN[i+1][0])i++;return mix(UN[i][1],UN[i+1][1],(t-UN[i][0])/(UN[i+1][0]-UN[i][0]))}let i=0;while(i<Y.length-2&&t>=Y[i+1])i++;const T=Y[i+1]-Y[i],g=Math.log(POP[i+1]/POP[i])/T;return BIRTHS[i]*g*Math.exp(g*(t-Y[i]))/(Math.exp(g*T)-1)};
+
+/* ---------- where people lived: regions by era, centres as lat,lon,spread,weight ---------- */
+const REG=[
+ [[9,38,5,3],[0,34,5,3],[-2,30,4,2],[12,-1,5,3],[8,5,4,5],[12,8,5,4],[6,-3,3,2],[14,-14,4,1],[-6,23,7,2],[-18,30,5,2],[-28,28,4,2],[-7,36,5,2],[-20,46,3,1],[4,20,7,1]],
+ [[29,31,2,6],[33,44,3,5],[34,36,2,3],[32,53,4,4],[39,33,4,4],[36,4,4,2],[33,-7,3,3],[15,45,3,2],[16,32,4,2],[41,64,5,2]],
+ [[42,13,3,4],[40,-4,4,3],[47,2,3,4],[52,-1,2,3],[51,10,3,4],[51,20,4,3],[50,31,4,3],[55,38,4,3],[45,26,3,2],[39,22,2,2],[60,16,4,1],[56,60,6,1]],
+ [[26,82,4,9],[24,89,2,6],[30,74,3,6],[27,68,3,3],[19,75,3,4],[13,78,3,4],[17,80,3,3],[22,72,3,3],[22,85,3,2],[7,81,1,1]],
+ [[36,115,3,8],[34,109,3,4],[31,119,3,7],[28,112,3,5],[30,104,2,5],[23,113,2,4],[25,118,2,2],[36,138,2,4],[34,133,2,2],[37,127,2,2],[43,125,4,2],[25,102,3,1],[38,90,8,.4]],
+ [[-7,110,2,6],[0,102,3,2],[15,101,3,3],[21,105,2,3],[11,106,2,2],[21,96,3,2],[14,121,2,3],[8,124,2,1],[-5,120,3,1],[-6,144,3,1],[-34,149,3,.7],[-37,144,2,.5],[-27,151,4,.3],[-22,130,9,.5],[-39,175,2,.2]],
+ [[41,-75,3,4],[41,-87,4,3],[33,-84,4,3],[31,-97,4,3],[35,-118,3,3],[45,-121,3,1],[45,-74,3,1],[37,-108,6,1],[30,-91,3,1],[52,-110,7,.4]],
+ [[19,-99,2,6],[17,-92,3,3],[20,-89,1.5,1],[14,-88,2,2],[5,-75,3,3],[-1,-78,2,2],[-12,-75,3,3],[-17,-67,3,1],[-23,-46,3,5],[-9,-37,3,3],[-15,-48,5,2],[-34,-60,3,3],[-33,-71,2,1],[10,-67,2,2],[19,-71,2,1],[-3,-60,7,.7]]
+];
+const SHARE=[[FIRST,1,0,0,0,0,0,0,0],[-80000,.95,.05,0,0,0,0,0,0],[-60000,.7,.14,0,.12,.02,.02,0,0],[-42000,.44,.16,.06,.15,.08,.11,0,0],[-16000,.28,.15,.12,.17,.17,.11,0,0],[-13000,.27,.15,.12,.17,.17,.1,.01,.01],[-8000,.2,.18,.12,.19,.19,.07,.02,.03],[1,.07,.15,.14,.31,.25,.03,.01,.04],[1200,.1,.08,.15,.24,.32,.05,.01,.05],[1650,.13,.06,.19,.26,.28,.06,.004,.016],[1850,.08,.05,.21,.23,.32,.06,.02,.03],[1950,.09,.06,.15,.21,.25,.1,.06,.08],[1990,.19,.09,.06,.26,.17,.11,.03,.09],[NOW,.3,.09,.05,.27,.08,.1,.03,.08]];
+const mask=Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///8AAf///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////n///////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////7////////wAAAAA/gAADwAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAA///+A////////AAAAB//wAAAAAAAAAAH8gAAAAAAAAAAAAAAAAAAAAAAAYH3H//x////////+AAAAA/mAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAA8cAAwP/A////////+AAAAAPGAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAD4DA8+/+AP///////8AAAAAAAAAAAAAf4AAAAH/8AAAAAAAAAAAAAAAAAAAAAH/w83/8AAAf/////8AAAAAAAAAAAAH+AAAB////AAAB/sAAAAAAAAAAAAAAcA4AAw/8AAAP/////8AAAAAAAAAAAAeAAAAP///4AAAAAAAAAAAAAAAAAAAAf+AYe+d3gAAD/////4AAAAAAAAAAAB4AAAH/////+HwAOAAAAAAAAAAAAAAA//+4/4//wAAB/////wAAAAAAAAAAADwAHk3///////4Af4AAAAA4AABgAAAA/f/8f8///gAD/////wAAAAAAAAAAAHwAf/////////4///gAAAAAAA//gAACAP/+B8f//8AB////+wAAAAAAB/gAAAAAfv/////////////8AAAAAB///+P//H//n+D4f+AA3////AAAAAAAf/4AAAA8f//////////////8wP4f///////////////////////////////8AAAP//9AYYAAAAAAAAAAAAAAAAAD///////////////////////////////4AAABzAAAAYAAAAAAAAAAAAAAAAAAH//////////////////////////////gAAHjwAAAAgAAAAAAAAAAAAAAAAA8P//////////////////////////////ADgB+AAAAAAAAAAAAAAAAAAAAAAABwP////////////35//gAP/wAAf8AAAD/9//f//////////////////////+AOB////////////HcA/gAP/gAADAAAAH/z/////////////////////////+AAH///////////8AwwPAAD/AAAAAAAB//H/////////////////////////+AAP///////////4AA/gAAB/AAAAAAAB//H//////////////////////3v/AAAP//z////////wAA/4AAAOAAAAAAAB//D/////////////////////+A/4AAAA/7AH///////wAA/4wAAAAAAAAAAB//gf////////////////////+DwAAAAArwAA///////4AA/94AAAAAAAAAYA5+A///////////////////4AAHgAAAAAD8AAD//////8AAf/8AAAAAAAAA8AC+C///////////////////wAAfgAAAAAOAAAB///////wAf/+AAAAAAAAA8AO8H///////////////////AAA/gAAAABwAAAA///////+A///AAAAAAAAA8ANwH//////////////////+AAB/AAAAAGAAAAAf///////z///4AAAAAAAHOAOD///////////////////+AAB+AAAAAAAAAABP///////x///8AAAAAAAPPB//////////////////////6AA8AAAAAAAAAAAj///////5///+AAAAAAAOfz//////////////////////+AA4AAAAAAAAAAAD///////////8AAAAAAAAfn//////////////////////6AAwAAAAAAAAAAAD///////////sAAAAAAAA8f//////////////////////7AAAAAAAAAAAAAAB/////////+MPAAAAAAAAD///////////////////////7AAAAAAAAAAAAAAAf/////////wfgAAAAAAAf///////////////////////yAAAAAAAAAAAAAAAf/////////gfgAAAAAAAH///////////////////////iAAAAAAAAAAAAAAAP/////////5AgAAAAAAAD//////v/x//////////////DAAAAAAAAAAAAAAAP/////////+AAAAAAAAAB/////H//B/////////////+AAAAAAAAAAAAAAAAP////////84AAAAAAAAAD//n/+AP+H/////////////8HAAAAAAAAAAAAAAAP////////wgAAAAAAAAH//jz/+AD+H/////////////4PwAAAAAAAAAAAAAAf////////gAAAAAAAAAH/4F4/8AB/B////////////+APAAAAAAAAAAAAAAAP////////wAAAAAAAAAH/4A+f+Ph/g////////////8AIAAAAAAAAAAAAAAAP///////+AAAAAAAAAAH/gMPfP///x///////////v4AMAAAAAAAAAAAAAAAP///////8AAAAAAAAAAH/AMCOP///h//////////+ZwAMAAAAAAAAAAAAAAAH///////4AAAAAAAAAAP/AAGHP///g//////////8B4AYAAAAAAAAAAAAAAAH///////wAAAAAAAAAAH+AAcHH///w//////////+w4A4AAAAAAAAAAAAAAAD///////wAAAAAAAAAAA8f+ACD///////////////g8D4AAAAAAAAAAAAAAAB///////wAAAAAAAAAAAz/+AAQE//////////////A4f4AAAAAAAAAAAAAAAB///////gAAAAAAAAAAB//+AAAA//////////////Ax/gAAAAAAAAAAAAAAAAP/////+AAAAAAAAAAAD//+AAAB//////////////gD8AAAAAAAAAAAAAAAAAH/////8AAAAAAAAAAAH///4OAB//////////////gDAAAAAAAAAAAAAAAAAAH/////4AAAAAAAAAAAP///8P4j//////////////wDAAAAAAAAAAAAAAAAAACf////4AAAAAAAAAAAP/////////////////////wAAAAAAAAAAAAAAAAAAABf//zgYAAAAAAAAAAAP/////////P///////////wAAAAAAAAAAAAAAAAAAAAv//AAcAAAAAAAAAAA//////////n///////////wAAAAAAAAAAAAAAAAAAAB3/+AAcAAAAAAAAAAB///////9//j///////////gAAAAAAAAAAAAAAAAAAAAb/+AANgAAAAAAAAAD///////8//wn//////////AAAAAAAAAAAAAAAAAAAAAJ/+AAMAAAAAAAAAAH///////+f/8b//////////AAAAAAAAAAAAAAAAAAAAAM/+AAAgAAAAAAAAAH///////+f/84Af///////+wAAAAAAAAAAAAAAAAAAAAGf8AAAAAAAAAAAAAP////////P//+AP///////4wAAAAAAAAAAAAAAAAAAAAAP8AA/AAAAAAAAAAf////////n///AH///////ggAAAAAAAAAAAAAAAAAAAAAP+A4BgAAAAAAAAAf////////n///AD//+P//8AAAAAAAAAAAAAAAAAAAAAAAP+B4A8AAAAAAAAAf////////j//+AAf/4P/+IAAAAAAAAAAAAAAAgAAAAAAAH/B4AB4AAAAAAAAf////////j//8AAf/wH/8YAAAAAAAAAAAAAAAAAAAAAAAD//wAj9AAAAAAAAP////////x//4AAf/AD/8QAQAAAAAAAAAAAAAAAAAAAAAA//wAAAAAAAAAAAP////////4//wAAf+AD/+AA4AAAAAAAAAAAAAAAAAAAAAAP/wAAAAAAAAAAAf////////4f/AAAf8AD//AA4AAAAAAAAAAAAAAAAAAAAAAAP/AAAAAAAAAAAf////////8f8AAAP4AAP/gAwAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAf////////+fwAAAPwAAP/gAwAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAf/////////eAAAAPwAAP/wA8AAAAAAAAAAAAAAAAAAAAAAAAHgAgAAAAAAAAf/////////4AAAAHwAAN/gASAAAAAAAAAAAAAAAAAAAAAAAADAB4AAAAAAAAP/////////g4AAAHwAAMfgALAAAAAAAAAAAAAAAAAAAAAAAADgP/eAAAAAAAH//////////4AAADwAAIPABOAAAAAAAAAAAAAAAAAAAAAAAAByP/+AAAAAAAD//////////4AAADoAAMEACNAAAAAAAAAAAAAAAAAAAAAAAAA9///AAAAAAAB//////////wAAABMAAMAAAHgAAAAAAAAAAAAAAAAAAAAAAAAE///wAAAAAAB//////////wAAAAMAAGAAAPgAAAAAAAAAAAAAAAAAAAAAAAAA///wAAAAAAAf/////////gAAAAMAADAAMDAAAAAAAAAAAAAAAAAAAAAAAAAA////gAAAAAAP/B///////gAAAAAAADgAeAAAAAAAAAAAAAAAAAAAAAAAAAAA////wAAAAAACAA///////AAAAAAAAzwA+AAAAAAAAAAAAAAAAAAAAAAAAAAA////4AAAAAAAAAH/////+AAAAAAAAZwB8AAAAAAAAAAAAAAAAAAAAAAAAAAB////4AAAAAAAAAH/////8AAAAAAAAfwH8AAAAAAAAAAAAAAAAAAAAAAAAAAB////8AAAAAAAAAH/////4AAAAAAAAHwf8AYAAAAAAAAAAAAAAAAAAAAAAAAD////8AAAAAAAAAH/////wAAAAAAAAHwf8+YAAAAAAAAAAAAAAAAAAAAAAAAH/////AAAAAAAAAH/////gAAAAAAAADwf9AAgAAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAAH/////AAAAAAAAAD4P54BxAAAAAAAAAAAAAAAAAAAAAAAH//////AAAAAAAAD////+AAAAAAAAAB8P5wA74AAAAAAAAAAAAAAAAAAAAAAH//////4AAAAAAAB////8AAAAAAAAAA8A54uf/AIAAAAAAAAAAAAAAAAAAAAH//////+AAAAAAAB////8AAAAAAAAAAcAB4AH/wYAAAAAAAAAAAAAAAAAAAAH///////gAAAAAAA////4AAAAAAAAAAMABIAA/xyAAAAAAAAAAAAAAAAAAAAH///////gAAAAAAA////4AAAAAAAAAAHkAAAI/8BAAAAAAAAAAAAAAAAAAAAD///////wAAAAAAAf///4AAAAAAAAAAB+AAAA/8AIAAAAAAAAAAAAAAAAAAAB///////gAAAAAAAf///8AAAAAAAAAAADmpgAvMAAAAAAAAAAAAAAAAAAAAAB///////gAAAAAAAf///8AAAAAAAAAAAABCAAAHACAAAAAAAAAAAAAAAAAAAA///////AAAAAAAAf///8AAAAAAAAAAAAAAAAABgBAAAAAAAAAAAAAAAAAAAA//////+AAAAAAAAf///+AAAAAAAAAAAAAAAgCAAAAAAAAAAAAAAAAAAAAAAAf/////8AAAAAAAAf///+AQAAAAAAAAAAAAB+DAAAAAAAAAAAAAAAAAAAAAAAf/////8AAAAAAAA////+AwAAAAAAAAAAAAD8HAAAAAAAAAAAAAAAAAAAAAAAP/////4AAAAAAAA////+AwAAAAAAAAAAAB38HgAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAA////+D4AAAAAAAAAAAD/+HwAAAAA///////////////////////////////////////////////////////////+AAAAAAAAAAAAAAAAAA/////4AAAAAAAB////wPwAAAAAAAAAAAP///wAAAAGAAAAAAAAAAAAAAAAAAf////4AAAAAAAA////gPgAAAAAAAAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAf//+APgAAAAAAAAAAAf///8AAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAf//+APgAAAAAAAAAAH////+AAIAAAAAAAAAAAAAAAAAAAAP////gAAAAAAAAP//+AfAAAAAAAAAAAf/////AAGAAAAAAAAAAAAAAAAAAAAP////AAAAAAAAAP///AfAAAAAAAAAAA//////gAAAAAAAAAAAAAAAAAAAAAAf///4AAAAAAAAAP///AfAAAAAAAAAAA//////gAAAAAAAAAAAAAAAAAAAAAAf///gAAAAAAAAAP//+AOAAAAAAAAAAB//////wAAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAP//4AEAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAH//4AAAAAAAAAAAAB//////4AAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAH//4AAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf//+AAAAAAAAAAD//wAAAAAAAAAAAAA//////8AAAAAAAAAAAAAAAAAAAAAA///8AAAAAAAAAAB//wAAAAAAAAAAAAAf/////8AAAAAAAAAAAAAAAAAAAAAA///8AAAAAAAAAAB//gAAAAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAAAAA///4AAAAAAAAAAA//AAAAAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAAAAA///wAAAAAAAAAAA/+AAAAAAAAAAAAAAP/AP//4AAAAAAAAAAAAAAAAAAAAAA///gAAAAAAAAAAA/4AAAAAAAAAAAAAAf8AH//wAAAAAAAAAAAAAAAAAAAAAA///AAAAAAAAAAAAcAAAAAAAAAAAAAAAfAAF//gAAAAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//gAABgAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/AAAAgAAAAAAAAAAAAAAAAAD//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/AAAAwAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYAAAA+AAAAAAAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACYAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAADQAAAAAAAAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAHAAAAAAAAAAAAAAAAAAB/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAOAAAAAAAAAAAAAAAAAAH/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'),c=>c.charCodeAt(0));
+const land=(la,lo)=>{const x=((Math.floor(lo+180)%360)+360)%360,y=clamp(Math.floor(90-la),0,179),i=y*360+x;return mask[i>>3]>>(7-(i&7))&1};
+let sd=20261113;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gau=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(TAU*rnd());
+const pick=(a,f)=>{let s=0;for(const x of a)s+=f(x);let r=rnd()*s;for(const x of a)if((r-=f(x))<=0)return x;return a[a.length-1]};
+const D2=Math.PI/180,sph=(la,lo)=>[Math.cos(la*D2)*Math.sin(lo*D2),Math.sin(la*D2),Math.cos(la*D2)*Math.cos(lo*D2)];
+
+function people(){
+ const n=BIRTHS.map(Math.round),N=n.reduce((a,b)=>a+b),A=new Float32Array(N*4),B=new Float32Array(N*4),yr=new Float64Array(N);
+ const su=SHARE.map(r=>uOf(r[0]));let k=0,s=0;const w=new Array(8),live=[];
+ for(let j=0;j<n.length;j++){const T=Y[j+1]-Y[j],g=Math.log(POP[j+1]/POP[j])/T,X=Math.exp(g*T)-1,cum=[0];
+  if(Y[j]>=1950)for(let i=0;i<200;i++)cum.push(cum[i]+birthsPerYear(Y[j]+(i+.5)/200*T));let ci=0;
+  const when=q=>{if(cum.length<2)return Y[j]+Math.log(1+q*X)/g;q*=cum[200];while(ci<199&&cum[ci+1]<q)ci++;return Y[j]+(ci+(q-cum[ci])/(cum[ci+1]-cum[ci]))/200*T};
+  for(let i=0;i<n[j];i++,k++){
+   let t=when((i+rnd())/n[j]);if(!k)t=FIRST;const u=clamp(uOf(t),0,1);yr[k]=t;
+   while(s<SHARE.length-2&&u>su[s+1])s++;const f=clamp((u-su[s])/(su[s+1]-su[s]),0,1);
+   let q=rnd(),r=0;for(let m=0;m<8;m++)w[m]=mix(SHARE[s][m+1],SHARE[s+1][m+1],f);
+   const tot=w.reduce((a,b)=>a+b);q*=tot;while(r<7&&(q-=w[r])>0)r++;
+   let la=3,lo=37;
+   if(k)for(let z=0;z<12;z++){const c=pick(REG[r],x=>x[3]),wide=rnd()<.16?2.6:1.15;la=c[0]+gau()*c[2]*wide;lo=c[1]+gau()*c[2]*wide/Math.cos(c[0]*D2);if(land(la,lo))break}
+   const p=sph(la,lo);A.set([p[0],p[1],p[2],u],k*4);B.set([(k+.5)/N,flareAt(t),0,rnd()],k*4);
+   const age=NOW-t;if(age<104&&rnd()<.95/(1+Math.exp((age-73)/8.5)))live.push(k);
+  }}
+ const want=Math.round(POP[POP.length-1]/1e6);while(live.length>want)live.splice(Math.floor(rnd()*live.length),1);
+ for(const i of live)B[i*4+2]=1;
+ return{A,B,N,yr,live:live.length};
+}
+function worldlines(rankOf){
+ const c=REG.flat().filter(x=>x[3]>=2),S=140,A=[],B=[],I=[]; // busiest places, plus an even spread over all land
+ for(let i=0;i<620;i++){const la=Math.asin(1-2*(i+.5)/620)/D2,lo=((i*137.508)%360)-180;if(la>-56&&land(la,lo))c.push([la,lo])}
+ c.forEach((x,ci)=>{const p=sph(x[0],x[1]);for(let i=0;i<=S;i++){const rk=i/S,u=rankOf(rk);A.push(...p,u);B.push(rk,flareAt(tOf(u)),0,(ci*.618)%1);if(i<S){const b=ci*(S+1)+i;I.push(b,b+1)}}});
+ return{A:new Float32Array(A),B:new Float32Array(B),I:new Uint32Array(I)};
+}
+function coastline(){
+ const b=Uint8Array.from(atob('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'),c=>c.charCodeAt(0)),v=new Int16Array(b.buffer),A=[],I=[];let prev=-1;
+ for(let i=0;i<v.length;i+=2){if(v[i]===32767){prev=-1;continue}const k=A.length/4;A.push(...sph(v[i+1]/180,v[i]/180),0);if(prev>=0)I.push(prev,k);prev=k}
+ return{A:new Float32Array(A),I:new Uint32Array(I)};
+}
+function forecast(){
+ const A=[],B=[],a=uOf(1),b=uOf(T0-.03),R=130,M=170;
+ for(let r=0;r<R;r++){const u=mix(a,b,Math.pow(r/(R-1),.8)),t=tOf(u),f=Math.sqrt(179e9/Math.pow(Math.max(T0-t,.02),.99)/POP[POP.length-1]);
+  for(let m=0;m<M;m++){const g=(m+r*.5)/M*TAU;A.push(Math.cos(g),0,Math.sin(g),u);B.push(u,f,0,rnd())}}
+ return{A:new Float32Array(A),B:new Float32Array(B),n:R*M};
+}
+
+/* ---------- shaders ---------- */
+const COMMON=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 a0; layout(location=1) in vec4 a1;
+uniform mat4 uR; uniform float uUnf,uFlare,uHopf,uD,uK,uFlow,uCU,uInk,uA,uTime,uReveal,uPulse,uPulseA;
+uniform vec2 uZ,uOff,uCtr,uSel; uniform vec4 uTint;
+out vec3 vC;
+const float L=4.2,C=7.;
+vec3 ramp(float t){ // hearth to screen: the colour of the light people lived by
+ vec3 a=vec3(.70,.13,.06),b=vec3(1.,.30,.17),c=vec3(1.,.52,.46),d=vec3(1.,.84,.76),e=vec3(.78,.96,1.);
+ return t<.35?mix(a,b,t/.35):t<.62?mix(b,c,(t-.35)/.27):t<.84?mix(c,d,(t-.62)/.22):mix(d,e,(t-.84)/.16);}
+vec3 ink(float t){vec3 a=vec3(.86,.36,.16),b=vec3(.80,.10,.16),c=vec3(.10,.02,.12);return 1.-(t<.5?mix(a,b,t*2.):mix(b,c,t*2.-1.));}
+vec4 where4(vec3 p,float u,float rank,float fl){
+ vec4 A=vec4(p*mix(1.,fl,uFlare),(u-.5)*L*uUnf);
+ float t=acos(clamp(p.y,-1.,1.))*.5,ph=atan(p.z,p.x),s=6.2831853*rank+uFlow;
+ vec4 B=vec4(cos(t)*cos(s),sin(t)*cos(s+ph),cos(t)*sin(s),sin(t)*sin(s+ph)); // Hopf: place -> ring
+ float h=clamp(uHopf*1.7-u*.7,0.,1.);h=h*h*(3.-2.*h);
+ return uR*mix(A,B,h);}
+// straight from four dimensions to the screen in one projective step
+vec4 project(vec4 q,out float den,out float W){den=uD-q.w;W=den-q.z*uK/C;
+ return vec4((q.xy*uK-uCtr*den)*uZ+uOff*W,0.,W);}
+`;
+const VP=COMMON+`
+uniform float uPx,uDof,uBack,uAlive,uFirst,uMaxP; out float vB;
+void main(){
+ float u=a0.w,rank=a1.x; vec4 q=where4(a0.xyz,u,rank,a1.y); float den,W; gl_Position=project(q,den,W);
+ float m=uK/max(W,.001), s=uPx*m, tk=mix(u,mix(u,rank,.6),uHopf);
+ float al=uA*mix(1.,clamp(a1.y*1.9,.10,1.),uFlare*(1.-uHopf)*(1.-uTint.w));
+ vec3 c=uInk>.5?ink(tk):ramp(tk);
+ vec3 n=(uR*vec4(a0.xyz,0.)).xyz; al*=mix(1.,mix(.07,1.,smoothstep(-.12,.4,n.z)),uBack);
+ al*=.8+.35*sin(uTime*(.5+a1.w*1.7)+a1.w*40.);
+ float age=uReveal-u; al*=step(0.,age); float fresh=exp(-max(age,0.)*42.)*step(uReveal,1.02); al*=1.+3.5*fresh; s*=1.+1.1*fresh;
+ float pu=mix(u,rank,uHopf),dp=abs(pu-uPulse);dp=min(dp,1.-dp); al*=1.+uPulseA*exp(-dp*dp*1500.);
+ float lv=a1.z*uAlive; al*=mix(1.,.30,uAlive*(1.-a1.z)); al*=1.+1.6*lv; s*=1.+.75*lv; c=mix(c,uInk>.5?vec3(.9,.99,.86):vec3(.72,.97,1.),lv*.8);
+ if(uSel.y>uSel.x){float k=step(uSel.x,u)*step(u,uSel.y);al*=mix(.28,7.,k);s*=mix(1.,2.6,k);c=mix(c,uInk>.5?vec3(.25,.95,.9):vec3(.8,1.,1.),k);}
+ c=mix(c,uTint.rgb,uTint.w);
+ if(uTint.w<.5){float f=gl_VertexID==0?1.:0.;al=mix(al,f*2.2,uFirst);s=mix(s,f*uPx*9.,uFirst);if(f>.5)c=mix(c,vec3(1.,.62,.45),uFirst);}
+ al*=smoothstep(.0,.09,den)*smoothstep(.0,.12,W);
+ float coc=uDof*uPx*abs(m-1.)*1.1; coc=min(coc,uMaxP); float t=max(sqrt(s*s+coc*coc),.001),mn=1.3; al*=pow(s*s/(t*t),.8); if(t<mn){al*=t*t/(mn*mn);t=mn;}
+ if(t>uMaxP){al*=.6;t=uMaxP;} vB=smoothstep(9.,20.,t)*(1.-uFirst);
+ gl_PointSize=t*2.; vC=c*al; if(al<.0008)gl_Position=vec4(9.,9.,9.,1.);
+}`;
+const FP=`#version 300 es
+precision highp float; in vec3 vC; in float vB; out vec4 o;
+void main(){float d=length(gl_PointCoord-.5)*2.; if(d>1.)discard; float g=exp(-d*d*4.2)*smoothstep(1.,.7,d),k=smoothstep(1.,.86,d)*(.32+.2*d); o=vec4(vC*mix(g,k,vB),1.);}`;
+const VL=COMMON+`void main(){
+ float u=uCU>=0.?uCU:a0.w; vec4 q=where4(a0.xyz,u,a1.x,a1.y); float den,W; gl_Position=project(q,den,W);
+ float tk=mix(u,mix(u,a1.x,.6),uHopf); vec3 c=uInk>.5?ink(tk):ramp(tk); float al=uA*step(u,uReveal+.0001);
+ vec3 n=(uR*vec4(a0.xyz,0.)).xyz; if(uCU>=0.)al*=mix(.16,1.,smoothstep(-.1,.35,n.z));
+ float dp=abs(a1.x-uPulse);dp=min(dp,1.-dp); al*=1.+uPulseA*2.*exp(-dp*dp*700.);
+ vC=mix(c,uTint.rgb,uTint.w)*al*smoothstep(.02,.05,den);}`;
+const FL=`#version 300 es
+precision highp float; in vec3 vC; out vec4 o; void main(){o=vec4(vC,1.);}`;
+const VN=`#version 300 es
+precision highp float; layout(location=0) in vec4 a0; uniform float uT,uPx,uA,uNow; uniform vec2 uZ,uOff,uCtr; out vec3 vC; out float vB;
+void main(){float age=uT-a0.z; vec2 p=vec2(a0.x,uNow+a0.y+.012*age); gl_Position=vec4((p-uCtr)*uZ+uOff,0.,1.);
+ float pop=smoothstep(0.,.35,age),r=exp(-max(age,0.)*1.6); gl_PointSize=uPx*(4.4+13.*r)*pop; vC=vec3(.24,.86,.92)*uA*pop*(1.-.45*r); vB=0.; if(age<0.)gl_Position=vec4(9.,9.,9.,1.);}`;
+const VQ=`#version 300 es
+out vec2 v; void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}`;
+const FD=`#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D s; uniform vec2 h;
+void main(){vec3 c=texture(s,v).rgb*4.;c+=texture(s,v-h).rgb+texture(s,v+h).rgb+texture(s,v+vec2(h.x,-h.y)).rgb+texture(s,v-vec2(h.x,-h.y)).rgb;o=vec4(c/8.,1.);}`;
+const FU=`#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D s; uniform vec2 h;
+void main(){vec3 c=texture(s,v+vec2(-h.x*2.,0.)).rgb+texture(s,v+vec2(h.x*2.,0.)).rgb+texture(s,v+vec2(0.,h.y*2.)).rgb+texture(s,v-vec2(0.,h.y*2.)).rgb;
+ c+=2.*(texture(s,v+h).rgb+texture(s,v-h).rgb+texture(s,v+vec2(h.x,-h.y)).rgb+texture(s,v+vec2(-h.x,h.y)).rgb);o=vec4(c/12.,1.);}`;
+const FC=`#version 300 es
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D s,b; uniform float uInk,uWhite,uTime,uAsp,uGlow; uniform vec2 uOff;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 c=texture(s,v).rgb,g=texture(b,v).rgb; vec2 e=(v*2.-1.-uOff)*vec2(min(uAsp,1.),1.)*vec2(1.,uAsp>1.?1.:1.);
+ vec3 dark=mix(vec3(.125,.05,.105),vec3(.0706,.0314,.0667),smoothstep(0.,1.05,length(e)));
+ vec3 x=c+g*uGlow; float l=max(x.r,max(x.g,x.b))+1e-5; // keep the hue as it brightens, whiten only at the very top
+ vec3 m=x/l*(1.-exp(-l*1.15)); m=mix(m,vec3(1.,.97,.94)*(1.-exp(-l)),smoothstep(1.6,9.,l)*.85); dark+=m*(1.-dark*.6);
+ vec3 pale=exp(-(c*1.5+g*.22));
+ vec3 r=mix(dark,pale,uInk); r=mix(r,vec3(1.),uWhite); r+=(hash(v*913.+fract(uTime))-.5)*.022*(1.-uWhite)*(1.-uInk*.6); o=vec4(r,1.);}`;
+
+/* ---------- GL ---------- */
+const cv=$('#view'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+if(!gl){const p=document.createElement('p');p.id='fail';p.textContent='This browser can’t draw the four-dimensional view, but the words still work.';document.body.append(p)}
+let G=null;
+function boot(){
+ const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
+ const vao=(A,B,I)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);[A,B].forEach((d,i)=>{if(!d)return;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,0,0)});
+  if(I){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW)}gl.bindVertexArray(null);return v};
+ const P=people();$('#npts').textContent=P.N.toLocaleString('en-US');
+ const W=worldlines(r=>P.A[Math.min(P.N-1,Math.floor(r*P.N))*4+3]),C=coastline(),F=forecast();
+ const NB=3200,nb=new Float32Array(NB*4);for(let i=0;i<NB;i++)nb.set([(rnd()+rnd()-1)*1.75,.10+1.9*Math.pow(rnd(),1.5),(i+rnd())/BPS,rnd()],i*4);
+ const hf=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+ return{P,pts:prog(VP,FP),lin:prog(VL,FL),nw:prog(VN,FP),dn:prog(VQ,FD),up:prog(VQ,FU),cmp:prog(VQ,FC),vP:vao(P.A,P.B),vW:vao(W.A,W.B,W.I),nW:W.I.length,vC:vao(C.A,null,C.I),nC:C.I.length,vF:vao(F.A,F.B),nF:F.n,vN:vao(nb),NB,vQ:gl.createVertexArray(),hf:!!hf,maxP:gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]};
+}
+let VW=1,VH=1,wide=false,q=1,T=[];
+function target(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ if(G.hf)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+ if(G.hf&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){G.hf=false;gl.deleteTexture(t);gl.deleteFramebuffer(f);return target(w,h)}
+ return{t,f,w,h}}
+let stage=.6,mid=.36,stageT=.6,midT=.36,capTop=500;
+function fit(){const s=$$('#caps section')[ch];capTop=$('#caps').getBoundingClientRect().bottom-s.offsetHeight;document.body.style.setProperty('--cap',(VH-capTop)+'px');
+ const top=30,ah=Math.max(VH*.36,capTop-top-6);stageT=ah/VH;midT=1-2*(top+ah/2)/VH}
+let sizedQ=0;
+function size(){
+ if(T.length&&sizedQ===q&&VW===innerWidth&&VH===innerHeight)return;sizedQ=q;
+ VW=innerWidth;VH=innerHeight;wide=VW>=760&&VW/VH>1.05;if(!G)return;
+ let r=Math.min(devicePixelRatio||1,2)*q;r=Math.min(r,Math.sqrt(2.3e6/(VW*VH)));
+ const w=Math.max(2,Math.round(VW*r)),h=Math.max(2,Math.round(VH*r));cv.width=w;cv.height=h;
+ for(const t of T){gl.deleteTexture(t.t);gl.deleteFramebuffer(t.f)}T=[target(w,h)];for(let i=1;i<=6;i++)T.push(target(Math.max(2,w>>i),Math.max(2,h>>i)));
+}
+
+/* ---------- the chapters: each is a pose in four dimensions ---------- */
+const H=Math.PI/2;
+const BASE={unf:0,flare:0,hopf:0,d:3.4,a:0,z:0,pitch:.3,hx:1.14,hy:1.14,cx:0,cy:0,back:0,coast:0,shells:0,lines:0,ghost:0,alive:0,first:0,axis:0,expo:1,dof:0,pulse:0,spinV:.1,flowV:0,zV:0,glow:.55,rise:0,born:0,crowd:1};
+const NEST={unf:1,d:4.1,coast:.9,shells:1,back:.8,pitch:.34,pulse:1.8,spinV:.12,hx:1.1,hy:1.1,expo:.24,glow:.4};
+const HOPF={hopf:1,unf:1,d:1.02,pitch:.8,hx:2.5,hy:2.5,lines:.6,dof:.4,pulse:1,spinV:.03,flowV:.05,crowd:.45,glow:.5};
+const HIST={unf:1,d:12,a:H,pitch:.2,hx:1.7,hy:2.6,cy:.16,axis:1,lines:.22,coast:.25,shells:1,pulse:1,spinV:.13};
+const CH=[
+ {...HOPF,hx:2.1,hy:2.1,z:.28,zV:.03,pitch:.95,lines:.8,crowd:.4,dof:.7,dur:3},
+ {first:1,spinTo:-37*D2,pitch:0,hx:.3,hy:.3,spinV:0,coast:0,cy:.05,dur:3.2},
+ {coast:.9,back:1,spinV:-.17,reveal:15,dur:2.4,expo:.34,glow:.4},
+ {...NEST,dur:4.5},
+ {...HIST,dial:'t',dur:6},
+ {...HIST,flare:1,ghost:1,lines:.16,hx:1.75,dial:'t',ghostIn:5,rise:.55,dur:4},
+ {...HIST,flare:1,ghost:.16,alive:1,lines:.05,cy:.95,hy:1.6,hx:1.6,expo:.8,pulse:0,dial:'t',dur:4},
+ {...HOPF,hx:2.9,hy:2.9,z:.05,pitch:1.0,rise:.3,lines:.6,crowd:.6,dur:7,dial:'z'},
+ {...HOPF,hx:2.0,hy:2.0,z:.3,zV:.09,pitch:.7,dial:'z',lines:.72,crowd:.28,dof:.8,dur:5},
+ {...HOPF,hx:1.3,hy:1.3,z:1.0,zV:.05,dial:'z',rise:.4,lines:.55,crowd:.2,dof:1.2,pitch:.15,dur:6},
+ {...HOPF,hx:2.4,hy:2.4,z:.35,zV:.07,pitch:.8,dial:'z',dof:.25,lines:.7,crowd:.22,ink:1,dur:4},
+ {...HIST,flare:1,hx:1.55,hy:1.85,cy:2.02,axis:0,lines:.1,coast:0,shells:0,pulse:.6,born:1,ink:1,dur:6,pitch:.24},
+ {...HIST,flare:0,ink:1,dial:'t',dur:4,free:1}
+];
+const VIEWS=[['Globe',{coast:.9,back:1,expo:.34,glow:.4}],['Nested',NEST],['History',{...HIST}],['Curve',{...HIST,flare:1,ghost:.8,lines:.12}],['Rings',{...HOPF,z:.3,zV:.06,lines:.9,crowd:.3}]];
+let ch=0,P={...BASE,...CH[0]},from={...P},to={...P},tw=1,dur=1,ink=0,white=0,flood=null,dialMode=null;
+let spin=.4,spinTo=null,flow=0,zAcc=0,uS=0,uP=0,uW=0,vS=0,vP=0,vW=0,zoomU=1,reveal=2,revT=-1,ghR=2,pulse=0,sel=null,clock=0;
+const wrap=a=>a-TAU*Math.round(a/TAU);
+function pose(c){
+ from={...P};to={...BASE,...c};tw=0;dur=calm?.01:(c.dur||4);
+ from.z=P.z+zAcc;zAcc=0;from.z=to.z+wrap(from.z-to.z);from.uP=uP;from.uW=wrap(uW);from.zu=zoomU;vP=vW=0;uW=from.uW;
+ spinTo=c.spinTo??null;revT=c.reveal&&!calm?0:-1;reveal=c.reveal&&!calm?0:2;ghR=c.ghostIn&&!calm?0:2;P.ghDur=c.ghostIn||1;dialMode=c.dial||null;
+}
+const dialText=m=>{if(m)$('#dial span').textContent=m==='z'?'Slide to turn the rings through infinity':'Slide to turn through time'};
+function show(i){
+ $$('#caps section').forEach((s,j)=>s.classList.toggle('on',j===i));
+ $('#nav').hidden=!i;$('#dial').hidden=!CH[i].dial;dialText(CH[i].dial);$('#next').textContent=i===9?'Go through':i===11?'Explore':i===12?'Start again':'Next';
+ $$('#prog i').forEach((s,j)=>s.classList.toggle('done',j<i));fit();
+ // the shelf's label moves clear of the words on resize, so tell it once the new words have settled
+ setTimeout(()=>dispatchEvent(new Event('resize')),1000);
+}
+function go(i,quick){
+ if(flood)return;i=(i+CH.length)%CH.length;const c=CH[i],turn=(c.ink||0)!==ink,was=ch;ch=i;sel=null;$('#yclr').hidden=true;$('#ylab').textContent='Light up the year you were born';
+ const act=()=>{pose(c);show(i);sound.chapter(i);if(c.free)markView(2)};
+ if(turn&&!calm){const big=was===9&&i===10;flood={t:0,up:big?3.4:1,down:big?3.2:1.4,big,mid(){side(c.ink||0);act();if(big)tw=.35},end(){}};if(big){$$('#caps section').forEach(s=>s.classList.remove('on'));from={...P};to={...P,hx:.2,hy:.2,z:P.z+Math.PI*1.1,zV:0,dof:2,pitch:0,expo:2.2,rise:1.4};tw=0;dur=3.5;sound.rise()}}
+ else{side(c.ink||0);act()}
+}
+function side(v){ink=v;document.body.dataset.side=v?'after':'before'}
+$('#prog').innerHTML=CH.slice(1).map(()=>'<i></i>').join('');
+
+/* ---------- drawing ---------- */
+const PL={xz:[0,2],yw:[1,3],zw:[2,3],yz:[1,2]};
+function rot(M,[i,j],a){const c=Math.cos(a),s=Math.sin(a);for(let k=0;k<4;k++){const x=M[i][k],y=M[j][k];M[i][k]=c*x+s*y;M[j][k]=-s*x+c*y}}
+const R32=new Float32Array(16);
+function matrix(){const M=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+ rot(M,PL.xz,spin+uS);rot(M,PL.yw,P.a+(dialMode==='t'?uW:0));rot(M,PL.zw,P.z+zAcc+(dialMode==='z'?uW:0));rot(M,PL.yz,-(P.pitch+uP));
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++)R32[j*4+i]=M[i][j];return M}
+function draw(){
+ const M=matrix(),w=T[0].w,h=T[0].h,dpr=w/VW;
+ const a=P.a+(dialMode==='t'?uW:0),c2=dialMode==='t'?Math.cos(a)**2*(1-clamp(P.hopf,0,1)):0,V={hx:mix(P.hx,1.14,c2),hy:mix(P.hy,1.14,c2),cy:mix(P.cy,0,c2),d:mix(P.d,4.1,c2),back:mix(P.back,.75,c2),expo:mix(P.expo,Math.min(P.expo,.32),c2)};
+ const aw=wide?VW*.62:VW,ah=wide?VH*.94:VH*stage,z=Math.min(aw/2/V.hx,ah/2/V.hy)*zoomU*dpr;
+ const Z=[2*z/w,2*z/h],off=wide?[.36,0]:[0,mid];
+ const k=mix(V.d-2.1*P.unf*Math.abs(Math.cos(a)),1,clamp(P.hopf,0,1));
+ const px=Math.max(1.15,Math.pow(z/170,.55)*1.5*Math.pow(dpr,.45));
+ const set=(p,o)=>{gl.useProgram(p.p);const u=p.u,f=(n,v)=>u[n]!==undefined&&gl.uniform1f(u[n],v);
+  gl.uniformMatrix4fv(u.uR,false,R32);f('uUnf',P.unf);f('uFlare',P.flare);f('uHopf',P.hopf);f('uD',V.d);f('uK',k);f('uFlow',flow);f('uInk',ink);f('uTime',clock);f('uReveal',reveal);f('uPulse',pulse);f('uPulseA',P.pulse);
+  gl.uniform2f(u.uZ,...Z);gl.uniform2f(u.uOff,...off);gl.uniform2f(u.uCtr,P.cx,V.cy);f('uCU',-1);u.uTint&&gl.uniform4f(u.uTint,0,0,0,0);for(const n in o)f(n,o[n])};
+ gl.bindFramebuffer(gl.FRAMEBUFFER,T[0].f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+ const dens=Math.pow(z/dpr/170,.9),hop=clamp(P.hopf,0,1);
+ // people
+ set(G.pts,{uA:V.expo*P.crowd*mix(.30,.26,hop)*clamp(dens,.35,2.4)*(ink?1.15:1),uPx:px,uDof:P.dof,uBack:V.back*(1-hop),uAlive:P.alive,uFirst:P.first,uMaxP:Math.min(G.maxP/2,46*dpr)});
+ gl.uniform2f(G.pts.u.uSel,...(sel||[1,0]));gl.bindVertexArray(G.vP);gl.drawArrays(gl.POINTS,0,G.P.N);
+ // the 1960 forecast
+ if(P.ghost>.01){set(G.pts,{uA:P.ghost*.42,uPx:px*.72,uDof:0,uBack:0,uAlive:0,uFirst:0,uMaxP:30,uReveal:ghR,uPulseA:0,uFlare:1});gl.uniform2f(G.pts.u.uSel,1,0);gl.uniform4f(G.pts.u.uTint,...(ink?[.95,.6,.45]:[.55,.95,1]),1);gl.bindVertexArray(G.vF);gl.drawArrays(gl.POINTS,0,G.nF)}
+ // worldlines, which become the rings
+ if(P.lines>.01){set(G.lin,{uA:P.lines*.42*(1-P.first)*P.expo*dpr/1.5});gl.bindVertexArray(G.vW);gl.drawElements(gl.LINES,G.nW,gl.UNSIGNED_INT,0)}
+ // coastlines, one per era
+ const co=P.coast*(1-hop)*(1-P.first);
+ if(co>.01){gl.bindVertexArray(G.vC);const us=P.shells>.02?[1,.74,.48,.2]:[1];us.forEach((u,i)=>{set(G.lin,{uA:co*(i?P.shells*.5:.3),uCU:u,uReveal:2,uPulseA:0,uHopf:0});gl.vertexAttrib4f(1,u,flareAt(tOf(u)),0,0);gl.drawElements(gl.LINES,G.nC,gl.UNSIGNED_INT,0)})}
+ // people born since this page opened, one dot each
+ if(P.born>.01){const n=Math.min(G.NB,Math.floor((Date.now()-opened)/1000*BPS)+4);gl.useProgram(G.nw.p);const u=G.nw.u;gl.uniform1f(u.uT,(Date.now()-opened)/1000);gl.uniform1f(u.uPx,px*1.15);gl.uniform1f(u.uA,P.born*2.4);gl.uniform1f(u.uNow,2.12);gl.uniform2f(u.uZ,...Z);gl.uniform2f(u.uOff,...off);gl.uniform2f(u.uCtr,P.cx,P.cy);gl.bindVertexArray(G.vN);gl.drawArrays(gl.POINTS,0,n)}
+ // glow
+ gl.disable(gl.BLEND);gl.bindVertexArray(G.vQ);gl.activeTexture(gl.TEXTURE0);
+ const pass=(p,s,d)=>{gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.uniform1i(p.u.s,0);gl.uniform2f(p.u.h,(p===G.dn?.5:.5)/s.w,.5/s.h);gl.drawArrays(gl.TRIANGLES,0,3)};
+ for(let i=1;i<T.length;i++)pass(G.dn,T[i-1],T[i]);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=T.length-1;i>1;i--)pass(G.up,T[i],T[i-1]);gl.disable(gl.BLEND);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(G.cmp.p);const u=G.cmp.u;
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T[1].t);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[0].t);gl.uniform1i(u.s,0);gl.uniform1i(u.b,1);gl.uniform1f(u.uInk,ink);gl.uniform1f(u.uWhite,white);gl.uniform1f(u.uTime,clock);gl.uniform1f(u.uAsp,VW/VH);gl.uniform1f(u.uGlow,P.glow);gl.uniform2f(u.uOff,...off);gl.drawArrays(gl.TRIANGLES,0,3);
+ labels(M,k,z/dpr,off,V);
+}
+/* ---------- the time axis ---------- */
+const MARK=[[FIRST,'190,000 BCE'],[-50000,'50,000 BCE'],[-9000,'First farms'],[1,'1 CE'],[1650,'1650'],[1900,'1900'],[1963,'1963'],[NOW,'Now']].map(([t,s])=>{const e=document.createElement('span');e.textContent=s;$('#axis').append(e);return{e,t,w:(uOf(t)-.5)*4.2}});
+function labels(M,k,z,off,V){
+ const o=clamp(P.axis,0,1)*(1-clamp(P.hopf*3,0,1))*clamp((Math.sin(P.a+(dialMode==='t'?uW:0))-.8)*8,0,1)*(flood?0:1);$('#axis').style.opacity=o;if(o<.01)return;
+ for(const m of MARK){const w=m.w*P.unf,y=M[1][3]*w,zz=M[2][3]*w,den=V.d-M[3][3]*w,W=den-zz*k/7,Y=(y*k-V.cy*den)/W*z,py=VH/2*(1-off[1])-Y;m.e.style.transform=`translateY(${(py-10).toFixed(1)}px)`;m.e.style.visibility=!(m.t===-50000&&!wide&&VH<720)&&py>48&&py<(wide?VH*.95:capTop-16)?'visible':'hidden'}
+}
+/* ---------- words that count ---------- */
+const era=t=>t<-999?(Math.round(-t/(t<-20000?1000:100))*(t<-20000?1000:100)).toLocaleString('en-US')+' BCE':t<1?Math.max(1,Math.round(-t))+' BCE':String(Math.floor(t))+(t<1000?' CE':'');
+let babies=-1;
+function words(){
+ const n=Math.floor((Date.now()-opened)/1000*BPS);if(n!==babies){babies=n;$('#babies').textContent=n.toLocaleString('en-US');if(ch===11&&!flood)sound.birth()}
+ if(ch===2&&G){const u=Math.min(reveal,1);let lo=0,hi=G.P.N-1;while(lo<hi){const m=lo+hi+1>>1;G.P.A[m*4+3]<=u?lo=m:hi=m-1}$('#yr').textContent=u>=1?'Now':era(tOf(u));$('#born').textContent=lo<999?(lo+1)+' million':((lo+1)/1000).toFixed(lo<9999?1:0)+' billion'}
+}
+/* ---------- the loop ---------- */
+let last=0,slow=0,frames=0;
+function step(dt){
+ clock+=dt;const es=1-Math.exp(-dt*2.6);stage=mix(stage,stageT,es);mid=mix(mid,midT,es);
+ if(tw<1){tw=Math.min(1,tw+dt/dur);const e=tw<.5?4*tw**3:1-Math.pow(-2*tw+2,3)/2;for(const k in BASE)if(k!=='spinV')P[k]=mix(from[k],to[k],e);P.spinV=mix(from.spinV,to.spinV,e);if(from.uP!==undefined&&!drag.size){uP=from.uP*(1-e);if(!wheeling)uW=from.uW*(1-e);zoomU=mix(from.zu,1,e)}}
+ const slowmo=calm?0:1;
+ if(spinTo!==null){const t=spinTo+TAU*Math.round((spin+uS-spinTo)/TAU);spin+=(t-spin-uS)*(1-Math.exp(-dt*2.4))}else spin+=P.spinV*dt*slowmo;
+ flow+=P.flowV*dt*slowmo;zAcc+=P.zV*dt*slowmo;pulse=(clock*.11)%1;
+ uS+=vS*dt;uP=clamp(uP+vP*dt,-1.5,1.5);if(!wheeling)uW+=vW*dt;const f=Math.exp(-dt*2.6);vS*=f;vP*=f;vW*=f;
+ if(revT>=0&&tw>.35){revT+=dt;reveal=revT/CH[2].reveal;if(reveal>1.15){reveal=2;revT=-1}}
+ if(ghR<2&&tw>.5)ghR=Math.min(2,Math.max(ghR,uOf(1))+dt*(1-uOf(1))/P.ghDur*(1.6-ghR*.6));if(ghR>1)ghR=2;
+ if(flood){flood.t+=dt;if(!flood.half){white=Math.pow(clamp(flood.t/flood.up,0,1),flood.big?2.6:1.2);if(flood.t>=flood.up){flood.half=1;flood.mid();white=1}}else{white=Math.pow(1-clamp((flood.t-flood.up)/flood.down,0,1),1.7);if(flood.t>=flood.up+flood.down){white=0;flood=null}}}
+}
+function frame(t){
+ requestAnimationFrame(frame);if(document.hidden){last=t;return}const raw=(t-last)/1000;last=t;const dt=clamp(raw,0,.05);
+ step(dt);if(G){if(frames++>30&&raw<.5){slow=mix(slow,raw,.05);if(slow>.045&&q>.55&&frames>90){q*=.82;frames=0;slow=0;size()}}draw()}words();sound.tick(dt);
+ const d=$('#dial');if(!d.hidden){d.firstChild.style.transform=`translateX(${((uW*90)%40).toFixed(1)}px)`}
+}
+
+/* ---------- touch ---------- */
+const drag=new Map();let wheeling=false,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY,e.timeStamp]);vS=vP=0;pinch=0;if(spinTo!==null&&ch===1){}});
+cv.addEventListener('pointermove',e=>{const o=drag.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1],dt=Math.max(8,e.timeStamp-o[2])/1000;drag.set(e.pointerId,[e.clientX,e.clientY,e.timeStamp]);
+ if(drag.size>1){const p=[...drag.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinch)zoomU=clamp(zoomU*d/pinch,.4,6);pinch=d;return}
+ uS+=dx*.0062;uP=clamp(uP+dy*.0055,-1.5,1.5);vS=mix(vS,dx*.0062/dt,.4);vP=mix(vP,dy*.0055/dt,.4)});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{const o=drag.get(e.pointerId);if(o&&e.timeStamp-o[2]>80)vS=vP=0;drag.delete(e.pointerId);pinch=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomU=clamp(zoomU*Math.exp(-e.deltaY*.0012),.4,6)},{passive:false});
+const dial=$('#dial');let dx0=0,dt0=0;
+dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);wheeling=true;dx0=e.clientX;dt0=e.timeStamp;vW=0;tw=Math.max(tw,1);Object.assign(P,Object.fromEntries(Object.keys(BASE).map(k=>[k,to[k]])));dial.classList.add('used')});
+dial.addEventListener('pointermove',e=>{if(!wheeling)return;const d=(e.clientX-dx0)*.0111,dt=Math.max(8,e.timeStamp-dt0)/1000;uW+=d;vW=mix(vW,d/dt,.4);dx0=e.clientX;dt0=e.timeStamp;aria()});
+for(const n of['pointerup','pointercancel'])dial.addEventListener(n,e=>{if(e.timeStamp-dt0>80)vW=0;wheeling=false});
+const aria=()=>dial.setAttribute('aria-valuenow',Math.round(wrap(uW)/D2));
+dial.addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(s){e.preventDefault();e.stopPropagation();uW+=s*.09;aria()}});
+$('#next').onclick=()=>go(ch+1);$('#back').onclick=()=>go(ch-1);
+addEventListener('keydown',e=>{if($('#about').open||!ch||e.target.matches('input,#dial'))return;if(e.key==='ArrowRight'&&ch<12)go(ch+1);if(e.key==='ArrowLeft')go(ch-1)});
+$('#info').onclick=()=>$('#about').showModal();$('#shut').onclick=()=>$('#about').close();$('#about').onclick=e=>{if(e.target.id==='about')e.target.close()};
+
+/* ---------- free exploring ---------- */
+const chips=$('.chips');chips.innerHTML=VIEWS.map((v,i)=>`<button data-i="${i}" aria-pressed="false">${v[0]}</button>`).join('')+'<button id="flip">Before infinity</button>';
+let view=2;const markView=i=>{view=i;chips.querySelectorAll('[data-i]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#flip').textContent=ink?'Before infinity':'After infinity'};
+chips.onclick=e=>{const b=e.target.closest('button');if(!b||flood)return;
+ if(b.id==='flip'){const n=ink?0:1;if(calm){side(n);markView(view)}else flood={t:0,up:.8,down:1.2,mid(){side(n);markView(view)}};return}
+ const i=+b.dataset.i,s=sel;pose({...VIEWS[i][1],dial:i===4?'z':'t',dur:3.6});sel=s;markView(i);dialText(i===4?'z':'t')};
+$('#year').oninput=e=>{const u=e.target.value/1000,t=Math.min(tOf(u),NOW-.001),y=Math.floor(t),n=birthsPerYear(Math.min(y+.5,NOW));
+ if(t>1700){sel=[uOf(y),uOf(Math.min(y+1,NOW))];$('#ylab').textContent=`Born in ${y}: about ${Math.round(n/5)*5} million`}
+ else{sel=[u-.0022,u+.0022];$('#ylab').textContent=`Born around ${era(t)}: `+(n>=1.5?`about ${Math.round(n)} million a year`:`about ${(n*1000>=10?Math.round(n*100)*10:Math.max(1,Math.round(n*1000))).toLocaleString('en-US')},000 a year`)}
+ $('#yclr').hidden=false};
+$('#yclr').onclick=()=>{sel=null;$('#yclr').hidden=true;$('#ylab').textContent='Light up the year you were born'};
+
+/* ---------- sound: soft chords in C major, one per scene, with felt-soft notes over them ---------- */
+const sound={on:false,c:null,next:0,k:0,
+ CHORD:[[65.4,98,164.8,246.9],[65.4,98,130.8,196],[87.3,130.8,220,329.6],[110,164.8,196,261.6],[87.3,130.8,174.6,220],[98,146.8,246.9,293.7],[82.4,123.5,196,293.7],[110,164.8,220,261.6],[87.3,130.8,220,329.6],[98,146.8,196,261.6],[65.4,130.8,196,329.6],[87.3,130.8,220,261.6],[65.4,98,164.8,293.7]],
+ CLIMB:[196,220,261.6,293.7,329.6,392,440,523.3,587.3,659.3],
+ start(){const A=self.AudioContext||self.webkitAudioContext;if(!A)return;if(!this.c){const c=this.c=new A(),node=(t,o)=>{const n=c['create'+t]();for(const k in o)n[k].value!==undefined?n[k].value=o[k]:n[k]=o[k];return n};
+   const m=this.m=node('Gain',{gain:0}),soft=node('BiquadFilter',{type:'lowpass',frequency:2400,Q:.3}),low=node('BiquadFilter',{type:'highpass',frequency:45,Q:.5}),cp=node('DynamicsCompressor',{threshold:-20,ratio:3,attack:.02,release:.4});
+   m.connect(soft).connect(low).connect(cp).connect(c.destination);
+   // a dark room: each echo loses its top end as it fades
+   const len=Math.floor(c.sampleRate*3.6),b=c.createBuffer(2,len,c.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);let y=0;for(let i=0;i<len;i++){const x=i/len;y+=(Math.random()*2-1-y)*(.22*(1-x)+.03);d[i]=y*Math.min(1,i/900)*Math.pow(1-x,2.8)}}
+   this.v=c.createConvolver();this.v.buffer=b;const wet=node('Gain',{gain:.42});this.v.connect(wet).connect(m);
+   this.lp=node('BiquadFilter',{type:'lowpass',frequency:820,Q:.2});this.bed=node('Gain',{gain:.8});this.lp.connect(this.bed).connect(m);this.bed.connect(this.v)}
+  this.c.resume();this.on=true;this.m.gain.setTargetAtTime(.95,this.c.currentTime,1);this.chapter(ch);this.ui()},
+ stop(){this.on=false;if(this.c)this.m.gain.setTargetAtTime(0,this.c.currentTime,.2);this.ui()},
+ ui(){const b=$('#snd');b.hidden=false;b.textContent=this.on?'Sound on':'Sound off';b.setAttribute('aria-pressed',this.on)},
+ // chords cross-fade; nothing ever slides in pitch
+ chapter(i){if(!this.on)return;const c=this.c,t=c.currentTime,was=this.pad;if(was){was.g.gain.cancelScheduledValues(t);was.g.gain.setValueAtTime(was.g.gain.value,t);was.g.gain.setTargetAtTime(0,t,1.1);was.o.forEach(o=>o.stop(t+8))}
+  const g=c.createGain(),o=[];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+2.4);g.connect(this.lp);
+  this.CHORD[i].forEach((f,k)=>{for(const[type,cents,a]of[['sine',-2,.5],['sine',2,.5],['triangle',0,.28]]){const s=c.createOscillator(),q=c.createGain();s.type=type;s.frequency.value=f;s.detune.value=cents;q.gain.value=a*[.12,.12,.11,.085][k];s.connect(q).connect(g);s.start(t);o.push(s)}});
+  this.pad={g,o};this.now=i;this.k=0;this.next=t+1.1;this.lp.frequency.setTargetAtTime(i>9?950:820,t,1.2);this.bed.gain.setTargetAtTime(.8,t,.8)},
+ rise(){if(!this.on)return;const t=this.c.currentTime;this.lp.frequency.setTargetAtTime(1200,t,1.3);this.bed.gain.setTargetAtTime(1.05,t,1.3)},
+ note(f,v){if(!this.on)return;const c=this.c,t=c.currentTime+.02;for(const[r,a,l]of[[1,1,1.7],[2,.16,.7]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.03);g.gain.setTargetAtTime(0,t+.03,l/4);o.connect(g);g.connect(this.m);g.connect(this.v);o.start(t);o.stop(t+l*2.2)}},
+ birth(){const t=this.c?.currentTime;if(!this.on||t<this.next)return;this.next=t+.65+Math.random()*.5;this.note([261.6,293.7,329.6,392,440,523.3][Math.floor(Math.random()*6)],.065)},
+ // a few chord notes while a scene rests; a stepwise climb while the curve does
+ tick(){if(!this.on||white>.5||ch===11)return;const t=this.c.currentTime;if(t<this.next)return;const r=Math.min(1,P.rise);
+  if(r>.25){const i=this.k++;this.note(this.CLIMB[Math.min(9,Math.floor(i/3)%8+i%3)],.06);this.next=t+mix(.62,.3,r)}
+  else{const h=this.CHORD[this.now||0],f=h[1+Math.floor(Math.random()*3)];this.note(f<200?f*2:f*(Math.random()<.4&&f<300?2:1),.065);this.next=t+1.3+Math.random()*1.3}}
+};
+$('#snd').onclick=()=>sound.on?sound.stop():sound.start();
+$('#begin').onclick=()=>{sound.start();go(1)};$('#mute').onclick=()=>{sound.ui();go(1)};
+
+/* ---------- start ---------- */
+size();fit();stage=stageT;mid=midT;addEventListener('resize',()=>{size();fit();if(G)draw()});document.fonts?.ready.then(fit);
+if(gl)setTimeout(()=>{G=boot();size();P.expo=0;from={...P};to={...BASE,...CH[0]};tw=0;dur=calm?.01:2.5},30);
+if(gl){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G=null});cv.addEventListener('webglcontextrestored',()=>{T=[];G=boot();size()})}
+requestAnimationFrame(frame);
+self.afterInfinity={sound,go,step,draw,get G(){return G},get ch(){return ch},get flood(){return flood},P};
+}
+</script>
+</body>
+</html>
