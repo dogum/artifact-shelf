@@ -37,6 +37,13 @@
       "schemaCategory": "MultimediaApplication"
     },
     {
+      "id": "computers",
+      "name": "Computers",
+      "blurb": "Whole machines that run their own software.",
+      "hue": 95,
+      "schemaCategory": "EntertainmentApplication"
+    },
+    {
       "id": "games",
       "name": "Games",
       "blurb": "Things to play, win and lose.",

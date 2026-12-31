@@ -14,7 +14,7 @@ Most things do. The few that don't, and why:
 
 - **One HTML file** that runs in a current browser from a plain web host. Libraries from a public CDN (cdnjs, jsDelivr, unpkg, esm.sh) are fine. Anything that needs a server, an API key or a login will break for visitors.
 - **Your own work.** You made it or directed it, and you have the right to share everything inside it. If you borrowed a shader, a dataset or some code, credit it in the writeup's Notes.
-- **Something to do or look at.** Simulations, explainers, generative art, games, toys and small tools. The shelves are listed in [`shelf.config.json`](shelf.config.json).
+- **Something to do or look at.** Simulations, explainers, generative art, working computers, games, toys and small tools. The shelves are listed in [`shelf.config.json`](shelf.config.json).
 - **Nothing private.** Leave out personal details and work material. Check for private `claude.ai/artifact/…` links too: they only open for you, so they're dead for everyone else. No tracking or ads.
 - **Let people start it.** Sound waits for the first click, and the camera or microphone waits until the visitor asks for it. Heavy pieces are fine with `autorun: false`.
 - **Under about 1.5 MB** if you can. Larger is fine when the size is the point.

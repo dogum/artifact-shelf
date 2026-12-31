@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fortrench</title>
+<meta name="description" content="An operating system in Fortran with a tunnel racer, a small GPT that writes like Shakespeare and a short film. Runs in the browser, or as the real kernel on an emulated PC.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"IBM Plex Sans Condensed";font-weight:700;font-display:swap;src:url(fonts/plex-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(fonts/plex-sans-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(fonts/plex-sans-600.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/plex-mono-400.woff2) format("woff2")}
+:root{--bg:#031321;--deep:#010810;--sea:#0b4a66;--ink:#e6fbff;--soft:#9cc9d8;--sun:#ffb33e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);color-scheme:dark;font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(25px,4vw,34px)}
+p{margin:0;max-width:64ch}
+button{font:600 16px "IBM Plex Sans",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:6px;border:2px solid var(--sun);background:var(--sun);color:#2a1600;cursor:pointer}
+button.alt{background:none;color:var(--ink);border-color:#2f6f8a}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.band{padding:clamp(28px,5vw,56px) max(5vw,16px)}.in{max-width:1120px;margin:auto;display:grid;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.pc{display:grid;grid-template-columns:min(48vw,calc((100dvh - 40px)*2/3),560px) minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1120px;margin:auto;align-items:center;padding:20px max(3vw,16px)}
+#case{position:relative;width:100%;aspect-ratio:2/3;background:#000 url(poster.webp) center/cover;border-radius:8px;overflow:hidden;justify-self:center}
+#web{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}#screen{position:absolute;inset:0;background:#000;visibility:hidden}
+#case{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#screen canvas{display:block!important;width:100%!important;height:100%!important}#screen>div{display:none!important}
+#cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;background:rgba(1,8,16,.62)}
+#cover button{font-size:19px;min-height:56px;padding:12px 30px}#cover p{font-size:15px;color:var(--ink)}
+.side{display:grid;gap:16px}.side .soft{color:var(--soft)}
+@media(max-width:760px){.pc{grid-template-columns:minmax(0,1fr);padding:0 0 24px}#case{border-radius:0;width:min(100vw,calc((100dvh - 56px)*2/3))}.side{padding:8px 16px 0}}
+</style>
+<main class="pc">
+<div id="case"><canvas id="web" width="640" height="960" role="img" aria-label="The Fortrench screen: an underwater window with three portholes, for Racer, Bard and Film"></canvas><div id="screen"><div></div><canvas></canvas></div>
+<div id="cover"><button id="power">Power on</button><p id="wait" role="status">Turn your sound on. It makes its own music.</p></div></div>
+<div class="side">
+<h1>An operating system in Fortran</h1>
+<p>Fortran works out every pixel of this screen and every note you hear, with no graphics, sound or AI library. The same files also build a kernel that boots an empty PC, with no Windows or Linux underneath. <a href="#real" style="color:var(--sun)">You can boot that here too.</a></p>
+<p><b>Racer</b>: drag to ride round the tunnel. <b>Bard</b>: a small AI that writes like Shakespeare, or learns from nothing while you watch. <b>Film</b>: 80 seconds, drawn and scored live.</p>
+<p id="rate" class="soft" role="status">Powered off</p>
+<p class="soft">No sound on an iPhone? Check the silent switch. With a keyboard: arrow keys steer, 1 to 3 open programs, Esc goes home.</p>
+</div></main>
+
+<style>
+.nums{background:var(--sea)}.nums .in{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px}
+.nums b{display:block;font:700 clamp(28px,4vw,40px)/1.1 "IBM Plex Sans Condensed",sans-serif}
+</style>
+<section class="band nums"><div class="in">
+<div><b>@KB@ KB</b>the whole bootable system, with its AI</div>
+<div><b>353,280</b>weights in the AI, trained by the same Fortran</div>
+<div><b>@LINES@</b>lines of hand-written Fortran</div>
+<div><b>0</b>lines of C or assembly in the kernel</div>
+</div></section>
+
+<style>
+.how{background:var(--bg)}.how ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.how b{display:block;font:700 20px/1.25 "IBM Plex Sans Condensed",sans-serif;margin-bottom:4px}
+</style>
+<section class="band how"><div class="in">
+<h2>How Fortran does what it shouldn’t</h2>
+<ol>
+<li><b>It boots</b>A PC looks for a certain pattern of numbers, then runs whatever follows it. Here, that’s a Fortran array.</li>
+<li><b>It speaks machine code</b>Fortran has no word for “send this to the sound card”. The few instructions it lacks are kept as numbers in arrays, and a procedure pointer is aimed at them.</li>
+<li><b>It paints every pixel</b>There’s no graphics chip. A coarse grid of light is smoothly enlarged for the water, with triangles, lines and glows drawn on top.</li>
+<li><b>It learns</b>The AI’s attention, backpropagation and optimiser are about 300 lines, down to its own version of exp() and log().</li>
+<li><b>It composes</b>Each sample of music is calculated, then placed in memory where a 1992 Sound Blaster picks it up.</li>
+<li><b>It feels your finger</b>On a PC, touches arrive through a serial port, five bytes at a time, much as early touchscreens sent them.</li>
+</ol>
+<p>The browser build is the same Fortran with one file swapped. Instead of driving a PC’s ports, that file asks the page for the time, the sound position and your touches.</p>
+</div></section>
+
+<style>
+.real{background:var(--sea)}
+</style>
+<section class="band real" id="real"><div class="in">
+<h2>Boot the real kernel</h2>
+<p>This runs the version made for a bare PC. The page pretends to be an empty computer, down to its firmware, serial port and sound card, and starts the kernel in the screen above. It’s slower and coarser than the browser build, because every instruction is translated on the fly.</p>
+<div class="row"><button id="bare">Boot the kernel</button></div><p id="note" role="status"></p>
+</div></section>
+
+<style>
+#tabs{display:flex;flex-wrap:wrap;gap:8px}#tabs button{padding:6px 14px}#tabs button[aria-pressed=false]{background:none;color:var(--ink);border-color:#2f6f8a}
+pre{margin:0;background:var(--bg);border-radius:6px;padding:16px;overflow:auto;height:min(70vh,640px);font:13px/1.55 "IBM Plex Mono",ui-monospace,monospace}
+pre em{font-style:normal;color:#6fb7cf}
+</style>
+<section class="band"><div class="in">
+<h2>Read the source</h2>
+<div id="tabs"></div>
+<div class="row" style="justify-content:space-between"><span id="about"></span><button id="copy" class="alt">Copy code</button></div>
+<pre id="src" tabindex="0" aria-label="Source code">Loading…</pre>
+<p style="color:var(--soft)">What isn’t Fortran: this page’s own code, and the pretend PC, which is <a href="https://github.com/copy/v86" style="color:var(--sun)">v86</a> by Fabian Hemmer with the SeaBIOS firmware. Lettering is IBM Plex. The bootable version has been tested on emulated PCs only.</p>
+</div></section>
+
+<!--script-->
+</body></html>

@@ -38,7 +38,7 @@ capture_click: "#start"
 |---|---|---|
 | `title` | yes | The artifact's own name. Keep its capitalisation (ORDINAL stays ORDINAL). |
 | `summary` | yes | One sentence, 110–155 characters. Becomes the meta description, the card blurb and the share text. Say what it is and what makes it worth a click. No trailing hype. |
-| `shelf` | yes | One of the shelf ids in `shelf.config.json` (`simulations`, `explainers`, `generative-art`, `games`, `toys`, `tools`). |
+| `shelf` | yes | One of the shelf ids in `shelf.config.json` (`simulations`, `explainers`, `generative-art`, `computers`, `games`, `toys`, `tools`). |
 | `tags` | yes | 3–6 lowercase, hyphenated. Mix technique (`webgl`, `verlet-integration`) and subject (`ocean`, `rockets`). Technique tags connect artifacts across shelves. |
 | `made` | yes | `YYYY-MM-DD`, when it was first made. |
 | `updated` | no | Last meaningful change. |

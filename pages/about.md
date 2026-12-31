@@ -11,7 +11,7 @@ My own pieces start as a conversation with Claude. I describe what I want, we go
 
 Other people send pieces in too. Those have their maker's name on the page and can be made any way they like, as long as the result is one HTML file.
 
-A few are built from something bigger, such as a physics engine in Rust. Their source is in the repository's [workshop](https://github.com/dogum/artifact-shelf/tree/main/workshop), and what reaches the shelf is still one HTML file.
+A few are built from something bigger, such as a physics engine in Rust or an operating system in Fortran. Their source is in the repository's [workshop](https://github.com/dogum/artifact-shelf/tree/main/workshop), and what reaches the shelf is still one HTML file.
 
 Keeping each one to a single file is a deliberate constraint. It means an artifact can't quietly depend on a server that disappears, it can be read top to bottom by anyone curious about how it works, and it will still open in ten years.
 
