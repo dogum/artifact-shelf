@@ -165,13 +165,45 @@ fn padded(n: [u32; 3]) -> u32 {
     n.iter().map(|x| x + 2).product()
 }
 
+/// Leaves out as many as there are too many, evenly spread. Rounding can put a
+/// tank a little over the most there can be.
+fn thin(particles: &mut Vec<Particle>, most: usize) {
+    // In 64 bits: in a browser `usize` has 32, too few for the products.
+    let (all, most, mut i) = (particles.len() as u64, most as u64, 0);
+    if all > most {
+        particles.retain(|_| {
+            i += 1;
+            i * most / all > (i - 1) * most / all
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn thins_evenly_to_the_most_there_can_be() {
+        for (all, most) in [(1000, 1000), (1003, 1000), (4_300_000, MAX_PARTICLES as usize)] {
+            let mut p: Vec<Particle> = (0..all)
+                .map(|i| Particle { x: [i as f32, 0.0, 0.0], ..Zeroable::zeroed() })
+                .collect();
+            thin(&mut p, most);
+            assert_eq!(p.len(), all.min(most));
+            let gap = p.windows(2).map(|w| w[1].x[0] - w[0].x[0]).fold(0.0, f32::max);
+            assert!(gap <= 2.0, "a hole of {gap}");
+        }
+    }
+}
+
 impl Sim {
     pub fn new(shop: &Shop, scene: &Scene) -> Self {
         let device = &shop.device;
-        let Stuff { particles, mut grains, mut bonds, mut facets, .. } = scene.build();
+        let Stuff { mut particles, mut grains, mut bonds, mut facets, .. } = scene.build();
+        thin(&mut particles, MAX_PARTICLES as usize);
         let n = scene.cells;
         let count = particles.len() as u32;
-        let capacity = scene.capacity.max(count).max(1);
+        let capacity = scene.capacity.min(MAX_PARTICLES).max(count).max(1);
         let icy = grains.len() > 1
             || scene.solids.iter().any(|s| s.temp < 0.0)
             || scene.holds(&[Kind::Lava, Kind::Ice, Kind::Rock]);

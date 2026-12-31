@@ -28,7 +28,7 @@ pub use stopwatch::Stopwatch;
 pub use tally::{BodyReading, ProbeReading, Tally, Totals};
 pub use types::{
     Body, Bond, Grain, Kind, Material, Params, Particle, Pick, BOIL_END, BOIL_START, FUSION,
-    MAX_BODIES, MAX_GRAINS, ROCK_CAP, ROCK_LIQUID, ROCK_MELTS, ROCK_SOFT,
+    MAX_BODIES, MAX_GRAINS, MAX_PARTICLES, ROCK_CAP, ROCK_LIQUID, ROCK_MELTS, ROCK_SOFT,
 };
 pub use view::View;
 pub use voxels::{degrees, temp_of, warmth, Voxels};

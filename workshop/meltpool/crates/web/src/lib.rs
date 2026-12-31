@@ -3,7 +3,7 @@
 
 use meltpool::{
     mul, scenes, Block, Body, Camera, Drain, Hinge, Hold, Kind, Particle, Pick, Scene, Shape, Shop,
-    Sim, Snapshot, Solid, Stopwatch, Tally, Tap, Tool, View, Voxels,
+    Sim, Snapshot, Solid, Stopwatch, Tally, Tap, Tool, View, Voxels, MAX_PARTICLES,
 };
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -572,7 +572,7 @@ impl App {
         let slots: f64 = size.iter().map(|&x| (x / h).round() as f64 + 2.0).product();
         let particles = (3.6 * 1.13 * 2.0) / (h as f64).powi(3) * 8.0;
         let most = self.device.limits().max_storage_buffer_binding_size as f64;
-        slots * 176.0 < most && particles * 64.0 < most
+        slots * 176.0 < most && particles * 64.0 < most && particles < MAX_PARTICLES as f64
     }
 
     /// The same for a world about to be opened: a room of this size, filled as
@@ -585,7 +585,14 @@ impl App {
         let volume: f64 = room[..3].iter().map(|&x| x as f64).product();
         let particles = full * volume / (h as f64).powi(3) * 8.0;
         let most = self.device.limits().max_storage_buffer_binding_size as f64;
-        slots * 176.0 < most && particles * 64.0 < most * 0.95
+        slots * 176.0 < most
+            && particles * 64.0 < most * 0.95
+            && particles < MAX_PARTICLES as f64 * 1.02
+    }
+
+    /// How many more particles the tank can take.
+    pub fn left(&self) -> u32 {
+        self.sim.room()
     }
 
     /// How many particles the main scene has at this cell size, roughly.

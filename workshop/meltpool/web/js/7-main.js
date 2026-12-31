@@ -108,6 +108,7 @@ function tick(now) {
   const ms = app.busy_ms();
   if (ms > 0) cost += (ms - cost) * 0.08;
   if (++ticks % 30) return;
+  if (live && (hold?.pour || app.taps().length) && app.left() < 200) hint('The tank is as full as this grid can take. Drain or erase something, or pick a coarser grid in Settings.');
   const span = (now - since) / 1000, pace = lived / span;
   fps = shown / span; shown = lived = 0; since = now;
   if (++settle > 2 && cost > 0) {

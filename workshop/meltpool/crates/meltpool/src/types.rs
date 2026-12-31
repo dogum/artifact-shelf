@@ -4,6 +4,9 @@
 use bytemuck::{Pod, Zeroable};
 
 pub const MAX_BODIES: usize = 64;
+/// WebGPU starts at most 65,535 workgroups along one side, and each takes 64
+/// particles.
+pub const MAX_PARTICLES: u32 = 65_535 * 64;
 pub const MAX_GRAINS: usize = 1024;
 pub(crate) const MAX_BONDS: usize = 8192;
 /// Places for bonds that form while running, after those.
