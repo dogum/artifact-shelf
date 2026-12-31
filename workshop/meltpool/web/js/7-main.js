@@ -19,6 +19,7 @@ function step(way) {
   const was = from.pop();
   if (was) { S.probes = was.probes; S.scene = was.scene; S.lamp = was.lamp; S.size = was.size; app.lamp(S.lamp); rename(was.name); sendProbes(); markScene(); }
   S.sel = null; S.room = [...app.room()]; S.base = null;
+  app.reach(S.reach);
   steps(); inspect(); app.frame(0, true);
 }
 $('undo').onclick = () => step(-1);

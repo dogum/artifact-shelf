@@ -48,6 +48,7 @@ const CHECKS: &[Check] = &[
         "A crate saved while it burns is as burnt, and still burning, when opened",
         fire_kept,
     ),
+    ("made-of", "A steel ball made into wood is whole new wood, and back again", made_of),
     ("solid-pour", "Ice and rock can be poured on every grid, from the coarsest up", solid_pour),
     ("pendulum", "A plank on a hinge swings like the textbook says", pendulum),
     ("motor", "A motor turns two bodies against each other, and no more", motor),
@@ -410,6 +411,39 @@ fn fire_kept() -> Outcome {
             && (new.burn - old.burn).abs() < 0.1
             && later.fuel < new.fuel - 0.01
             && later.burn > 0.5 * old.burn,
+    }
+}
+
+/// Changes what a ball is made of twice, as the inspector does it.
+fn made_of() -> Outcome {
+    let h = 0.08;
+    let mut s = Scene::new([12, 14, 12], h);
+    s.heat_speed = 60.0;
+    s.solids.push(Solid::steel_ball(0.15, [0.48, 0.16, 0.48], 20.0));
+    let mut rig = Rig::new(&s);
+    run(&mut rig, 0.5);
+    let litres = 4.0 / 3.0 * std::f32::consts::PI * 0.15_f32.powi(3) * 1000.0;
+    let mut weighs = |rho: f32, look, heat_cap, exchange| {
+        let mut b = rig.sim.solid(0).unwrap();
+        (b.density, b.look, b.heat_cap, b.exchange) = (rho, look, heat_cap, exchange);
+        rig.sim.change_solid(&rig.queue, 0, &b);
+        run(&mut rig, 1.0);
+        let b = rig.bodies()[0];
+        (b.mass * 1000.0 * h.powi(3), b.fuel)
+    };
+    let (wood, left) = weighs(0.55, 2, 0.4, 0.0);
+    let (steel, none) = weighs(7.85, 1, 0.117, 1.0);
+    Outcome {
+        expected: format!(
+            "{:.2} kg with all its wood left, then {:.1} kg and nothing to burn (within 1%)",
+            0.55 * litres,
+            7.85 * litres
+        ),
+        got: format!("{wood:.2} kg with {:.0}% left, then {steel:.1} kg", left * 100.0),
+        pass: (wood / litres / 0.55 - 1.0).abs() < 0.01
+            && left > 0.99
+            && (steel / litres / 7.85 - 1.0).abs() < 0.01
+            && none < 0.0,
     }
 }
 

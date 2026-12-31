@@ -17,7 +17,7 @@ pub struct Snapshot {
     scene: Scene,
     mirror: Vec<Body>,
     facet_count: usize,
-    flags: [bool; 2],
+    flags: [bool; 3],
     pub bytes: u64,
 }
 
@@ -153,6 +153,7 @@ impl Sim {
     /// it was.
     pub fn change_solid(&mut self, queue: &wgpu::Queue, slot: usize, solid: &Solid) {
         let mut new = solid.body(self.scene.h, &self.solids());
+        let wood = self.mirror[slot].fuel >= 0.0;
         self.poke(queue, slot, |b| {
             (new.pos, new.rot, new.vel, new.spin) = (b.pos, b.rot, b.vel, b.spin);
             if b.fuel >= 0.0 && new.fuel >= 0.0 {
@@ -162,9 +163,18 @@ impl Sim {
                 new.mass *= k;
                 new.inertia = new.inertia.map(|i| i * k);
             }
-            (new.burn, new.patches) = (b.burn, b.patches);
+            // Still frozen in, if it was.
+            (new.grip, new.grip_area, new.purse) = (b.grip, b.grip_area, b.purse);
+            new.patches = b.patches;
+            new.burn = if new.fuel >= 0.0 { b.burn } else { 0.0 };
             *b = new;
         });
+        if !wood && self.mirror[slot].fuel >= 0.0 {
+            // Its skin has never been wood, and would pass for burnt out.
+            let skin = [fresh_skin(&self.mirror[slot]); SKIN];
+            let at = (slot * size_of_val(&skin)) as u64;
+            queue.write_buffer(&self.skin_buf, at, cast_slice(&skin));
+        }
         self.notice();
     }
 
@@ -484,7 +494,7 @@ impl Sim {
             scene,
             mirror: self.mirror.clone(),
             facet_count: self.facet_count,
-            flags: [self.icy, self.stiff],
+            flags: [self.icy, self.stiff, self.warm_air],
             bytes,
         }
     }
@@ -505,7 +515,7 @@ impl Sim {
         self.scene = Scene { capacity: self.scene.capacity, ..s.scene.clone() };
         self.mirror = s.mirror.clone();
         self.facet_count = s.facet_count;
-        [self.icy, self.stiff] = s.flags;
+        [self.icy, self.stiff, self.warm_air] = s.flags;
         self.hand = None;
         self.stale = true;
         self.edits += 1;
