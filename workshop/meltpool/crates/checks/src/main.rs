@@ -345,6 +345,8 @@ fn save() -> Outcome {
     s.blocks.push(put(Kind::Ice, [0.6, 0.42, 0.6], [1.2, 0.78, 1.2], -15.0));
     s.blocks.push(put(Kind::Water, [0.0; 3], [w * 0.7, 0.72, d], 60.0));
     s.blocks.push(put(Kind::Honey, [w * 0.7, 0.0, 0.0], [w, 0.54, d], 20.0));
+    // Hot oil takes up a fifth more room than cold.
+    s.blocks.push(put(Kind::Oil, [w * 0.7, 0.54, 0.0], [w, 0.96, d], 280.0));
     s.solids.push(Solid::crate_box([0.15; 3], [2.0, 1.3, 0.9], 0.4));
     let rig = Rig::new(&s);
     let p = rig.read().0;
@@ -357,7 +359,7 @@ fn save() -> Outcome {
         (m * h.powi(3) * 1000.0, mine().map(|q| q.mass() * temp_of(q.kind(), q.h)).sum::<f32>() / m)
     };
     let (mut worst, mut warm, mut told) = (0.0_f32, 0.0_f32, String::new());
-    for k in [Kind::Ice, Kind::Water, Kind::Honey] {
+    for k in [Kind::Ice, Kind::Water, Kind::Honey, Kind::Oil] {
         let (a, b) = (sum(&p, k, h1), sum(&q, k, h2));
         worst = worst.max((b.0 / a.0 - 1.0).abs() * 100.0);
         warm = warm.max((b.1 - a.1).abs());

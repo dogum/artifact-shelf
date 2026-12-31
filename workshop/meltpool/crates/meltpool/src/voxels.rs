@@ -38,10 +38,12 @@ impl Voxels {
             let c: [u32; 3] =
                 std::array::from_fn(|k| ((p.x[k] / cube[k]).max(0.0) as u32).min(n[k] - 1));
             let i = (c[0] + n[0] * (c[1] + n[1] * c[2])) as usize;
-            let v = p.mass() / table[kind].rho;
+            let t = temp_of(p.kind(), p.h).min(if kind == 0 { 100.0 } else { 1300.0 });
+            // The room it takes up as warm as it is: filling a tank from the
+            // map makes warm things lighter again.
+            let v = p.mass() / table[kind].rho * (1.0 + table[kind].expand * t);
             sums[i][kind] += v;
-            sums[i][8 + kind] +=
-                v * temp_of(p.kind(), p.h).min(if kind == 0 { 100.0 } else { 1300.0 });
+            sums[i][8 + kind] += v * t;
         }
         let full = cube.iter().product::<f32>() / (h * h * h);
         let (mut what, mut warm) = (vec![0; total], vec![0; total]);

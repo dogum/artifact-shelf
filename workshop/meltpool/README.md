@@ -113,7 +113,7 @@ All 32 pass.
 | A tap fills a tank as fast as its size and speed say | 100.531 litres in 5 s (within 2.011) | 99.539 litres in 5 s, up to 0.50 m |
 | A drain empties a tank the way Torricelli says | root of the depth on a straight line (within 8%), then a film of under 1.5% and 1500 particles left | 6.0% off, as a hole of 370 cm^2; 7.8 litres, 505 particles |
 | Undo puts every particle back exactly | every byte the same, and it runs on calmly | the same, up to 0.4 m/s later, 6.5 MB kept |
-| A saved world opens at another size with as much of everything | as much of each (within 8%), as warm (within 3 C) | Ice 119 to 116 kg, Water 2037 to 2013 kg, Honey 987 to 951 kg, 3.7% and 1.4 C off, 4500 cubes |
+| A saved world opens at another size with as much of everything | as much of each (within 8%), as warm (within 3 C) | Ice 119 to 116 kg, Water 2037 to 2013 kg, Honey 987 to 965 kg, Oil 419 to 394 kg, 5.8% and 1.4 C off, 4500 cubes |
 | Flames give off the energy of the wood that is gone | 287 kJ from 1.33 kg of wood (within 5%), and mostly out after a swim | 280 kJ, 1.33 kg lighter, burning 1.00 before and 0.12 after a swim |
 | Ice and rock can be poured on every grid, from the coarsest up | 45 litres each in 2 s, in lumps, so over 20 | Ice at 120 mm 41, Rock at 120 mm 45, Ice at 100 mm 40, Rock at 100 mm 43, Ice at 75 mm 44, Rock at 75 mm 47 litres |
 | A plank on a hinge swings like the textbook says | 1.330 s a swing (within 1%), as wide after 15 s | 1.330 s, 100% as wide |
@@ -154,6 +154,7 @@ That table was measured on the version before the sandbox. On the software drive
 - **Ice and rock break between grains, never through them.** The grains that a scene starts with are about 17 cm across.
 - **Contact is accurate to a fraction of a grid cell.** Two things closer than that feel each other through the pressure.
 - **Light grains are led by the water, not the other way round.** Without that, nearly melted splinters and the water around them fling each other about.
+- **Files and links hold what is where, not how it was moving.** An opened scene starts with its liquids at rest and its ice whole. Undo keeps everything.
 - **Fine ripples are for show.** They bend light and are stirred by splashes, but push on nothing.
 - **Limits:** 64 bodies, 1,023 grains of ice and rock, 8 taps, 8 drains and 4 probes at once.
 
