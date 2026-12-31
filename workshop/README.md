@@ -5,6 +5,7 @@ Most pieces on the shelf are written straight into their page, so `artifacts/<sl
 | Piece | Written in | |
 |---|---|---|
 | [Meltpool](meltpool/) | Rust and WGSL | A physics sandbox. [On the shelf](https://dogum.github.io/artifact-shelf/a/meltpool/) |
+| [Fortrench](fortrench/) | Fortran | An operating system with a racer, a GPT and a film. [On the shelf](https://dogum.github.io/artifact-shelf/a/fortrench/) |
 
 ## How it fits together
 
@@ -19,7 +20,7 @@ npm run workshop                  # what's here, and whether each page is up to 
 npm run workshop -- <slug>        # build it and put the page on the shelf
 ```
 
-The built page is committed, so building the site and deploying it still need only Node. Nobody has to install Rust to run the shelf.
+The built page is committed, so building the site and deploying it still need only Node. Nobody has to install Rust or a Fortran compiler to run the shelf.
 
 The build stamps the page with a hash of its source (`<meta name="workshop">`). `npm run check` works the hash out again and warns when somebody has changed the source without building the page, or the other way round. The piece's page on the shelf links its **Source** button here.
 

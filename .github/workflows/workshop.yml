@@ -35,3 +35,24 @@ jobs:
       # Holds every shader against the limits a WebGPU browser may enforce. Needs no GPU.
       - name: Check the shaders
         run: cargo test --locked -p meltpool --test limits
+
+  fortrench:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: workshop/fortrench
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get a Fortran compiler and an emulated PC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gfortran binutils qemu-system-x86 seabios
+
+      - name: Compile the kernel
+        run: |
+          mkdir -p target
+          sh kernel.sh target/fortrench.elf
+
+      - name: Boot it
+        run: python3 boot-test.py target/fortrench.elf

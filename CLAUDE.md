@@ -16,7 +16,7 @@ npm run capture -- --cards   # redraw share cards only (after numbers shift)
 npm run add -- f.html --shelf toys   # put a new artifact on the shelf (starts as draft)
 npm run build:portable # dist/ that opens from disk (file://) or any subpath
 npm run workshop       # pieces built from source in workshop/, and whether their pages are up to date
-npm run workshop -- meltpool   # build one and put its page on the shelf (needs Rust, see its README)
+npm run workshop -- meltpool   # build one and put its page on the shelf (each README says what it needs)
 ```
 
 Run `npm test` before calling anything done. Run `npm run test:browser` after touching

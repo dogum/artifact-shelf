@@ -1,0 +1,8 @@
+{
+  "build": "sh build.sh",
+  "output": "dist/index.html",
+  "sources": ["build.sh", "kernel.sh", "os", "browser", "page"],
+  "made": "Fortran",
+  "medium": ["WebAssembly", "Canvas 2D", "Web Audio"],
+  "needs": "gfortran, binutils, flang-20, llvm-20, lld-20 and Node 20 or later, on Linux"
+}

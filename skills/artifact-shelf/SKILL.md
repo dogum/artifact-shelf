@@ -40,7 +40,7 @@ Read enough of the file to be sure about each of these. Stop and ask the user if
 
 ```bash
 cd path/to/artifact-shelf
-npm run add -- /path/to/file.html --shelf <simulations|explainers|generative-art|games|toys|tools>
+npm run add -- /path/to/file.html --shelf <simulations|explainers|generative-art|computers|games|toys|tools>
 ```
 
 This creates `artifacts/<slug>/index.html` (wrapped into a full document if it was a
