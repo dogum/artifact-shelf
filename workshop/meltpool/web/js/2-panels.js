@@ -62,7 +62,7 @@ function inspect() {
 // The engine keeps the world itself; what only the page knows is kept here,
 // step for step beside it.
 const kept = { past: [], next: [] };
-const mine = () => ({ probes: S.probes.map(p => [...p]), name: S.name, scene: S.scene, lamp: S.lamp });
+const mine = () => ({ probes: S.probes.map(p => [...p]), name: S.name, scene: S.scene, lamp: S.lamp, size: S.size });
 function remember() {
   app.mark(matchMedia('(max-width:760px)').matches ? 90 : 400);
   kept.past.push(mine()); kept.next = [];

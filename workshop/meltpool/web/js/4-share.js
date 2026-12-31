@@ -46,6 +46,9 @@ function openWorld({ head, map }, keep = true) {
   const nums = (list, per, most) => new Float32Array((list ?? []).slice(0, per * most).map(x => num(x, -1e4, 1e4, 0)));
   const bodies = nums(head.bodies, ROW, 64);
   for (let i = 0; i < bodies.length; i += ROW) { for (let k = 0; k < 3; k++) { bodies[i + F.pos + k] = clamp(bodies[i + F.pos + k], 0, room[k]); bodies[i + 1 + k] = clamp(bodies[i + 1 + k], 0, 3); } bodies[i + F.rho] = clamp(bodies[i + F.rho], .02, 25); if (bodies[i + F.a] < .01) bodies[i + F.a] = .05; }
+  // A big room may be more than the graphics card can hold at this detail.
+  const wanted = S.size;
+  while (S.size > 0 && !app.fits(new Float32Array(room), map, SIZES[S.size])) S.size--;
   app.open(new Float32Array(room), bodies, nums(head.taps, 10, 8), nums(head.drains, 4, 8), map, SIZES[S.size]);
   S.room = room;
   S.probes = (head.probes ?? []).slice(0, 4).map(p => inside(p.map(x => num(x, 0, 6, 0))));
@@ -54,6 +57,7 @@ function openWorld({ head, map }, keep = true) {
   S.scene = -1; S.kit = null;
   rename(String(head.name || 'Shared scene').slice(0, 60));
   arrive();
+  if (S.size < wanted) hint('That is more than this graphics card can hold at that detail, so the grid is coarser now.');
 }
 async function resizeRoom(k, x) {
   try {
@@ -114,7 +118,9 @@ async function openFile(file) {
   try {
     if (file.size > 3e7) throw new Error('that file is too big for a scene');
     const { map, ...head } = JSON.parse(await file.text());
-    openWorld({ head, map: map ? await squeeze(from64(map), 'out') : new Uint8Array(0) });
+    const cubes = map ? await squeeze(from64(map), 'out') : new Uint8Array(0);
+    leave();
+    openWorld({ head, map: cubes });
     say(`Opened “${S.name}”.`);
   } catch (e) { say('That file could not be opened: ' + (e instanceof SyntaxError ? 'it is not a scene' : e.message)); }
 }

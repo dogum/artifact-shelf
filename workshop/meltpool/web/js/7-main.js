@@ -17,7 +17,7 @@ function step(way) {
   if (goal) leave();
   to.push(mine());
   const was = from.pop();
-  if (was) { S.probes = was.probes; S.scene = was.scene; S.lamp = was.lamp; app.lamp(S.lamp); rename(was.name); sendProbes(); markScene(); }
+  if (was) { S.probes = was.probes; S.scene = was.scene; S.lamp = was.lamp; S.size = was.size; app.lamp(S.lamp); rename(was.name); sendProbes(); markScene(); }
   S.sel = null; S.room = [...app.room()]; S.base = null;
   steps(); inspect(); app.frame(0, true);
 }
@@ -176,7 +176,7 @@ $('tomore').onclick = () => {
       remember();
       const w = await capture(Math.max(SIZES[S.size], .04)), scene = S.scene, kit = S.kit;
       S.size = +sizes.value; sharpen(1);
-      openWorld(w, false); S.scene = scene; S.kit = kit; markScene();
+      openWorld(w, false); S.scene = scene; S.kit = kit; markScene(); inspect();
     } catch (e) { say('The size could not be changed: ' + e.message); }
   };
   const test = make('button', { type: 'button', textContent: 'Speed test' }), wide = make('button', { type: 'button', textContent: document.fullscreenElement ? 'Leave full screen' : 'Full screen', hidden: !document.fullscreenEnabled });
@@ -200,7 +200,7 @@ const PICTURE = ['surfaces', 'light on the floor', 'tracing light', 'clean-up', 
 let report = '';
 async function speedTest() {
   testing = true;
-  const keepWorld = await capture(Math.max(SIZES[S.size], .04)).catch(() => null), scene = S.scene, size = S.size;
+  const keepWorld = await capture(Math.max(SIZES[S.size], .04)).catch(() => null), scene = S.scene, size = S.size, kit = S.kit;
   const table = $('testtable').tBodies[0], stages = $('stages');
   table.textContent = stages.textContent = '';
   $('testtable').hidden = false; $('stagetitle').hidden = true;
@@ -264,7 +264,7 @@ async function speedTest() {
   }
   testing = false; S.size = size;
   sharpen(keep);
-  if (keepWorld) { openWorld(keepWorld, false); S.scene = scene; markScene(); } else load(0, false);
+  if (keepWorld) { openWorld(keepWorld, false); S.scene = scene; S.kit = kit; markScene(); inspect(); } else { leave(); load(0, false); }
   last = since = performance.now(); shown = 0;
 }
 $('again').onclick = () => speedTest();
@@ -321,5 +321,5 @@ function stop(title, why) {
 })();
 addEventListener('hashchange', async () => {
   const link = location.hash.match(/[#&]s=([\w-]+)/)?.[1];
-  if (link && app) try { openWorld(await unpack(from64(link))); } catch { say('The scene in this link could not be read.'); }
+  if (link && app) try { const w = await unpack(from64(link)); leave(); openWorld(w); } catch { say('The scene in this link could not be read.'); }
 });

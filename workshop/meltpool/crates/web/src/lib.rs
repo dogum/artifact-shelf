@@ -575,6 +575,19 @@ impl App {
         slots * 176.0 < most && particles * 64.0 < most
     }
 
+    /// The same for a world about to be opened: a room of this size, filled as
+    /// this map has it.
+    pub fn fits(&self, room: &[f32], map: &[u8], h: f32) -> bool {
+        let slots: f64 = room[..3].iter().map(|&x| (x / h).round() as f64 + 2.0).product();
+        let cubes = map.get(3..3 + map.len().saturating_sub(3) / 2).unwrap_or(&[]);
+        let full =
+            cubes.iter().map(|&c| (c >> 4) as f64 / 15.0).sum::<f64>() / cubes.len().max(1) as f64;
+        let volume: f64 = room[..3].iter().map(|&x| x as f64).product();
+        let particles = full * volume / (h as f64).powi(3) * 8.0;
+        let most = self.device.limits().max_storage_buffer_binding_size as f64;
+        slots * 176.0 < most && particles * 64.0 < most * 0.95
+    }
+
     /// How many particles the main scene has at this cell size, roughly.
     pub fn particles_at(&self, h: f32) -> f32 {
         3.6 * 1.1 * 2.0 / h.powi(3) * 8.0
