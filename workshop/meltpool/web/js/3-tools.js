@@ -144,9 +144,13 @@ let fresh = 0;
 const sendProbes = () => { app.set_probes(new Float32Array(S.probes.flat())); past.length = 0; fresh = 0; };
 function select(s) { if (s) use('select'); S.sel = s; inspect(); if (s && innerWidth <= 760) grip(true); }
 
+// In a challenge the things in the tank are part of the puzzle. Taps, drains and
+// probes are the player's own.
+const fixed = s => s?.type === 'body' && S.kit && !S.kit.edit;
 function removeSel() {
   const s = S.sel;
   if (!s) return;
+  if (fixed(s)) { say('That belongs to the challenge.'); return; }
   remember();
   if (s.type === 'body') app.remove_body(s.i);
   const drop = (all, n) => { all.splice(s.i * n, n); return new Float32Array(all); };
@@ -157,6 +161,7 @@ function removeSel() {
 }
 function duplicate() {
   if (S.sel?.type !== 'body') return;
+  if (fixed(S.sel)) { say('That belongs to the challenge.'); return; }
   const v = [...app.body(S.sel.i)], e = roomBox(v);
   remember();
   // Beside it, on whichever side has room.
@@ -359,7 +364,7 @@ function pickMark() { /* tags have handlers of their own */ }
 const EDGES = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
 let tagKey = '';
 function drawMarks() {
-  const p = selAt(), locked = S.kit && !S.kit.edit;
+  const p = selAt(), locked = fixed(S.sel);
   hide(box, true); hide(turner, true); arrows.forEach(a => hide(a, true)); hide(ghost, true);
   if (p) {
     let top = p;
@@ -406,7 +411,7 @@ function drawMarks() {
     tags.replaceChildren(...list.map(([type, i, , c, letter]) => {
       const g = svg('g', { class: 'tag' }, svg('circle', { r: 14, fill: 'transparent' }), svg('circle', { r: type === 'probe' ? 5.5 : 6.5, fill: c, stroke: '#fff', 'stroke-width': 1.8 }));
       if (letter) { const t = svg('text', { x: 10, y: 4 }); t.textContent = letter; g.append(t); }
-      g.addEventListener('pointerdown', e => { e.stopPropagation(); if (S.kit && !S.kit.edit && type !== 'probe') return; select({ type, i }); });
+      g.addEventListener('pointerdown', e => { e.stopPropagation(); select({ type, i }); });
       return g;
     }));
   }
