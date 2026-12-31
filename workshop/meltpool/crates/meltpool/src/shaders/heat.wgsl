@@ -325,6 +325,18 @@ fn gather(n: u32, corner: vec3f) {
     let odds = (p.h - BOIL_START) / (BOIL_END - BOIL_START);
     p.h = select(BOIL_START, BOIL_END, luck(n) < odds);
   }
+  // The same for ice against something colder than itself. The cold of a steel
+  // ball used to turn all the water round it into slush, none of which froze.
+  if (kind == WATER && p.h > 0.0 && p.h < FUSION - 8.0) {
+    for (var b = 0u; b < P.body_count; b++) {
+      if (S.b[b].shape == 0u || S.b[b].exchange <= 0.0 || S.b[b].temp >= 0.0) { continue; }
+      let r = p.x - S.b[b].pos;
+      let far = S.b[b].radius + 1.2 * P.h;
+      if (dot(r, r) > far * far || body_distance(b, p.x) > 1.2 * P.h) { continue; }
+      p.h = select(0.0, FUSION, luck(n) < p.h / FUSION);
+      break;
+    }
+  }
 
   // Leftover heat in a body's purse turns a nearby drop to steam all at once.
   if (kind == WATER && P.steam_share > 0.0) {

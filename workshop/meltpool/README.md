@@ -91,7 +91,7 @@ Once a frame, `heat.wgsl` conducts, melts, freezes, sets and boils, `fire.wgsl` 
 
 `cargo run --release -p meltpool-checks` compares the engine with answers you can work out with a pencil. Add a name to run one of them. These results are from a software Vulkan driver, so a real GPU will differ in the last digits.
 
-All 32 pass.
+All 33 pass.
 
 | Claim | Expected | Got |
 |---|---|---|
@@ -111,21 +111,22 @@ All 32 pass.
 | A thick liquid slows down on a floor as fast as the textbook says | 0.134 m/s after 1 s (within 0.018) | 0.130 m/s after 1 s, from 0.3 m/s; with no thickness 0.300 |
 | Oil under water ends up on top of it | oil centred at 0.625 m, water at 0.250 m, 95% of the oil in its layer, give or take a cell | oil 0.637 m, water 0.250 m, 99.8% in its layer |
 | A tap fills a tank as fast as its size and speed say | 100.531 litres in 5 s (within 2.011) | 99.539 litres in 5 s, up to 0.50 m |
-| A drain empties a tank the way Torricelli says | root of the depth on a straight line (within 8%), then a film of under 1.5% and 1500 particles left | 6.0% off, as a hole of 370 cm^2; 7.8 litres, 505 particles |
+| A drain empties a tank the way Torricelli says | root of the depth on a straight line (within 8%), then a film of under 1.5% and 1500 particles left | 6.0% off, as a hole of 370 cm^2; 7.8 litres, 506 particles |
 | Undo puts every particle back exactly | every byte the same, and it runs on calmly | the same, up to 0.4 m/s later, 6.5 MB kept |
 | A saved world opens at another size with as much of everything | as much of each (within 8%), as warm (within 3 C) | Ice 119 to 116 kg, Water 2037 to 2013 kg, Honey 987 to 965 kg, Oil 419 to 394 kg, 5.8% and 1.4 C off, 4500 cubes |
 | Flames give off the energy of the wood that is gone | 287 kJ from 1.33 kg of wood (within 5%), and mostly out after a swim | 280 kJ, 1.33 kg lighter, burning 1.00 before and 0.12 after a swim |
-| Ice and rock can be poured on every grid, from the coarsest up | 45 litres each in 2 s, in lumps, so over 20 | Ice at 120 mm 41, Rock at 120 mm 45, Ice at 100 mm 40, Rock at 100 mm 43, Ice at 75 mm 44, Rock at 75 mm 47 litres |
+| Ice and rock can be poured on every grid, from the coarsest up | 45 litres each in 2 s, in lumps, so over 20 | Ice at 120 mm 41, Rock at 120 mm 45, Ice at 100 mm 40, Rock at 100 mm 43, Ice at 75 mm 44, Rock at 75 mm 47, litres |
 | A plank on a hinge swings like the textbook says | 1.330 s a swing (within 1%), as wide after 15 s | 1.330 s, 100% as wide |
 | A motor turns two bodies against each other, and no more | 0.55 rad/s after 0.5 s, 6.00 in the end, no spin from nowhere, 0.200 m apart | 0.54, 6.00, 0.0% left over, 0.200 m |
 | Lava in water turns to rock at the textbook temperature | 44.3 C (within 1.0), all of it rock on the floor, no heat lost | rock 44.8 C, water 44.3 C, 100% set, middle at 0.05 m, heat -0.00% |
 | The cursor can drag a crate under, and it pops back up | held at least 0.3 m down, back within 0.08 m | 1.00 m afloat, 0.60 m held, 0.93 m let go |
 | Freezing makes ice from pool water, and heating melts it | over 15 cells of ice, floating, no colder than -45 C, then under a third of it | 174 cells at 0.85 m, -23 C, fastest thing 0.5 m/s, then 29 |
-| Ice lifts the steel ball frozen into it once there is enough of it | on the floor (within a quarter cell) under 55 kg of ice, clear of it by over 0.05 m with 1.4 times the 68 kg it takes | 0.000 m up at first, 0.10 m up with 102 kg |
-| One long piece of ice floats up gently, however big | over 7000 cells in one piece, slower than 1 m/s; no splinter past 5 m/s or up to the top | 9449 of 9591 cells in one piece, 0.34 m/s; splinters up to 2.5 m/s and 1.55 m; water up to 3.0 m/s |
+| Steel chilled while it lies in water freezes ice on to itself | 19.4 kg of ice (within 20%, as some of the cold ends in slush), all of it in pieces (within 5%) | 16.7 kg, 16.7 kg of it in pieces, ball at -3.4 C |
+| Ice lifts the steel ball frozen into it once there is enough of it | on the floor (within a quarter cell) under 55 kg of ice, clear of it by over 0.05 m with 1.4 times the 68 kg it takes | 0.000 m up at first, 0.24 m up with 117 kg |
+| One long piece of ice floats up gently, however big | over 7000 cells in one piece, slower than 1 m/s; no splinter past 5 m/s or up to the top | 9469 of 9591 cells in one piece, 0.31 m/s; splinters up to 2.4 m/s and 1.47 m; water up to 2.7 m/s |
 | Every scene runs for 8 s with nothing going wild | nothing faster than 12 m/s | 11.2 m/s (layers at 75 mm, 0.50 s), all finite |
-| Fine grids stay calm on graphics cards that round down | nothing faster than 12 m/s, jelly under 1.5 m/s once settled | 6.7 m/s, jelly 0.72 m/s, all finite |
-| Ice, sand, jelly and a hot ball can join a running scene | ice on top, sand and ball on the floor, nothing broken | ice 0.75 m, sand 0.03 m, ball 0.18 m at 658 C, all finite |
+| Fine grids stay calm on graphics cards that round down | nothing faster than 12 m/s, jelly under 1.5 m/s once settled | 6.7 m/s, jelly 0.59 m/s, all finite |
+| Ice, sand, jelly and a hot ball can join a running scene | ice on top, sand and ball on the floor, nothing broken | ice 0.75 m, sand 0.03 m, ball 0.18 m at 657 C, all finite |
 
 `cargo test -p meltpool --test limits` holds the shaders against the size limits every WebGPU browser is allowed to enforce. It needs no GPU.
 

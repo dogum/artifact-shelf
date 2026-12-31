@@ -755,6 +755,9 @@ impl Sim {
         watch: Option<&mut Stopwatch>,
     ) {
         self.run_taps(queue, seconds);
+        // Anything below freezing can make ice, however it came to be that cold.
+        self.icy |= self.scene.air_temp < 0.0
+            || self.mirror.iter().any(|b| b.shape != 0 && b.exchange > 0.0 && b.temp < 0.0);
         self.params.dt = seconds / substeps as f32;
         self.params.frame_dt = seconds;
         self.params.heat_dt = seconds * self.scene.heat_speed;

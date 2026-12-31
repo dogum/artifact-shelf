@@ -54,6 +54,7 @@ const CHECKS: &[Check] = &[
     ("lava-sets", "Lava in water turns to rock at the textbook temperature", lava_sets),
     ("tool-grab", "The cursor can drag a crate under, and it pops back up", tool_grab),
     ("tool-freeze", "Freezing makes ice from pool water, and heating melts it", tool_freeze),
+    ("cold-steel", "Steel chilled while it lies in water freezes ice on to itself", cold_steel),
     ("ice-lifts", "Ice lifts the steel ball frozen into it once there is enough of it", ice_lifts),
     ("big-ice", "One long piece of ice floats up gently, however big", big_ice),
     ("no-runaway", "Every scene runs for 8 s with nothing going wild", no_runaway),
@@ -1003,6 +1004,36 @@ fn tool_freeze() -> Outcome {
             "{made:.0} cells at {y:.2} m, {coldest:.0} C, fastest thing {fast:.1} m/s, then {left:.0}"
         ),
         pass: made > 15.0 && y > 0.6 && coldest > -45.0 && fast < 3.0 && left < made / 3.0,
+    }
+}
+
+/// A ball at rest in a small tub, made cold as the inspector does it. What its
+/// cold does not use up on cooling the water has to turn up as ice, and the ice
+/// as pieces that move.
+fn cold_steel() -> Outcome {
+    let h = 0.04;
+    let mut s = pool([16, 18, 16], h, 0.56, 1.0);
+    s.heat_speed = 60.0;
+    s.solids.push(Solid::steel_ball(0.2, [0.32, 0.21, 0.32], 1.0));
+    let mut rig = Rig::new(&s);
+    run(&mut rig, 0.2);
+    let water: f32 = rig.read().0.iter().map(|q| q.mass()).sum();
+    let mut cold = rig.sim.solid(0).unwrap();
+    cold.temp = -60.0;
+    rig.sim.change_solid(&rig.queue, 0, &cold);
+    run(&mut rig, 12.0);
+    let b = rig.bodies();
+    // In cells of water and degrees, like the engine: all the water has 1 to
+    // lose, and what freezes 334 / 4.186 more.
+    let given = b[0].mass * 0.117 * (b[0].temp + 60.0);
+    let due = (given - water) / 79.8;
+    let ice = ice_mass(&rig);
+    let moving: f32 = rig.grains().iter().map(|g| g.mass).sum();
+    let kg = 1000.0 * h.powi(3);
+    Outcome {
+        expected: format!("{:.1} kg of ice (within 20%, as some of the cold ends in slush), all of it in pieces (within 5%)", due * kg),
+        got: format!("{:.1} kg, {:.1} kg of it in pieces, ball at {:.1} C", ice * kg, moving * kg, b[0].temp),
+        pass: due > 5.0 && (ice / due - 1.0).abs() < 0.2 && (moving / ice - 1.0).abs() < 0.05,
     }
 }
 
