@@ -176,7 +176,7 @@ function tapPanel(i, box) {
   const put = (n, x) => { const t = all(); t[i * 10 + n] = x; app.set_taps(new Float32Array(t)); };
   const t = all().slice(i * 10, i * 10 + 10), k = KINDS[t[0]];
   const area = r => Math.PI * r * r * 1000;
-  box.append(make('h3', { textContent: 'Pours' }), kindTiles(t[0], n => { remember(); put(0, n); put(1, KINDS[n].temp); inspect(); }));
+  box.append(make('h3', { textContent: 'Pours' }), kindTiles(t[0], n => { remember(); put(0, n); put(1, KINDS[n].temp); inspect(); }, S.kit?.pour ?? POURS));
   box.append(slider('Temperature', { min: k.lo, max: k.hi, step: 1, value: t[1], show: degrees, go: x => put(1, x) }));
   box.append(slider('Width', { min: .03, max: .3, value: t[8], show: x => cm(x * 2), go: x => put(8, x) }));
   box.append(slider('Speed', { min: .1, max: 5, value: t[9], show: x => x.toFixed(1) + ' m/s', go: x => put(9, x) }));

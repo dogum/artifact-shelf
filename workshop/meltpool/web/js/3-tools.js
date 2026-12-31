@@ -72,7 +72,9 @@ function options(id) {
       }, 'tiles'));
     }
   } else if (id === 'tap') {
-    add(make('h2', { textContent: 'New tap' }), kindTiles(S.tap.kind, n => { S.tap.kind = n; S.tap.temp = KINDS[n].temp; }, kit?.pour ?? POURS));
+    const kinds = kit?.pour ?? POURS;
+    if (!kinds.includes(S.tap.kind)) { S.tap.kind = kinds[0]; S.tap.temp = KINDS[kinds[0]].temp; }
+    add(make('h2', { textContent: 'New tap' }), kindTiles(S.tap.kind, n => { S.tap.kind = n; S.tap.temp = KINDS[n].temp; }, kinds));
   } else if (['push', 'heat', 'freeze', 'erase'].includes(id)) {
     add(reach(id === 'push' ? 'Size of the hand' : id === 'erase' ? 'Size of the eraser' : 'Size of the ' + (id === 'heat' ? 'flame' : 'cold spot')));
   }

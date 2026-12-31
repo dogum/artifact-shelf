@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="workshop" content="dfb2e44e7bf3966c">
+<meta name="workshop" content="84819510dbb54117">
 <title>Meltpool</title>
 <meta name="description" content="A sandbox where water, ice, lava, fire, oil, sand and machines all act on each other. Build, pour, burn, freeze and share it, live in the browser.">
 <meta name="claude:search" content="Meltpool, a live 3D physics sandbox. Pour water, lava, oil, honey, sand and jelly, freeze and melt ice, set wood on fire, build with crates, walls, hinges, motors, water wheels, propellers, fans, taps and drains, and watch them all act on each other. Undo, save, share a scene, record a clip, probes with graphs, challenges, sound. Multiphysics simulation, fluid sandbox, WebGPU, Rust, WebAssembly.">
@@ -2827,7 +2827,7 @@ function tapPanel(i, box) {
   const put = (n, x) => { const t = all(); t[i * 10 + n] = x; app.set_taps(new Float32Array(t)); };
   const t = all().slice(i * 10, i * 10 + 10), k = KINDS[t[0]];
   const area = r => Math.PI * r * r * 1000;
-  box.append(make('h3', { textContent: 'Pours' }), kindTiles(t[0], n => { remember(); put(0, n); put(1, KINDS[n].temp); inspect(); }));
+  box.append(make('h3', { textContent: 'Pours' }), kindTiles(t[0], n => { remember(); put(0, n); put(1, KINDS[n].temp); inspect(); }, S.kit?.pour ?? POURS));
   box.append(slider('Temperature', { min: k.lo, max: k.hi, step: 1, value: t[1], show: degrees, go: x => put(1, x) }));
   box.append(slider('Width', { min: .03, max: .3, value: t[8], show: x => cm(x * 2), go: x => put(8, x) }));
   box.append(slider('Speed', { min: .1, max: 5, value: t[9], show: x => x.toFixed(1) + ' m/s', go: x => put(9, x) }));
@@ -3034,7 +3034,9 @@ function options(id) {
       }, 'tiles'));
     }
   } else if (id === 'tap') {
-    add(make('h2', { textContent: 'New tap' }), kindTiles(S.tap.kind, n => { S.tap.kind = n; S.tap.temp = KINDS[n].temp; }, kit?.pour ?? POURS));
+    const kinds = kit?.pour ?? POURS;
+    if (!kinds.includes(S.tap.kind)) { S.tap.kind = kinds[0]; S.tap.temp = KINDS[kinds[0]].temp; }
+    add(make('h2', { textContent: 'New tap' }), kindTiles(S.tap.kind, n => { S.tap.kind = n; S.tap.temp = KINDS[n].temp; }, kinds));
   } else if (['push', 'heat', 'freeze', 'erase'].includes(id)) {
     add(reach(id === 'push' ? 'Size of the hand' : id === 'erase' ? 'Size of the eraser' : 'Size of the ' + (id === 'heat' ? 'flame' : 'cold spot')));
   }
