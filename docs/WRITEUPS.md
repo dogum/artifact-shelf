@@ -8,6 +8,8 @@ artifacts/<slug>/
   about.md     the label and writeup that the site wraps around it
 ```
 
+A piece that is built from source also has a folder in `workshop/`; see [workshop/README.md](../workshop/README.md).
+
 The artifact is the thing people play with. The writeup is the thing Google reads.
 A canvas full of moving particles has almost no indexable text, so the words in
 `about.md` are what make a page findable. Write them for a curious person who
@@ -49,6 +51,7 @@ capture_click: "#start"
 | `capture_time` | no | Pin the clock for the poster, e.g. `2026-06-21T16:30:00Z`. For anything that shows the time, the sun or the sky. |
 | `capture_timezone` | no | Time zone for the poster browser, e.g. `America/New_York`. |
 | `capture_motion` | no | `reduce` runs the poster browser with reduced motion. For pages that animate into the state the poster should show: the capture browser renders slowly, so a fade or a tour can be caught halfway. |
+| `capture_poster` | no | `own` keeps the `media/<slug>/poster.webp` (1280×800) you put there and makes only the small copy and the share card from it. For pieces the capture browser can't show, such as ones that need WebGPU. |
 | `author` | no | Who made it, as `Name` or `Name \| https://…`. Leave it out for the site owner's own pieces. When it names someone else, the page shows "by Name", its label drops the `madeWith` line, and the structured data, feed and `index.json` credit them. |
 | `repo` | no | The bigger project this belongs to: `owner/name` or a URL. Shows a "Part of … on GitHub" link on the page. If it matches an entry in `projects` in `shelf.config.json`, that project's name is used. |
 | `links` | no | Extra links shown beside it, as `["Label \| https://…"]`. |

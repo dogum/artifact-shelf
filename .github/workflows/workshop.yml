@@ -1,0 +1,37 @@
+name: Check the workshop
+
+# Compiles pieces that are built from source, when their source changes. The site itself never
+# needs this: the pages they build are committed under artifacts/.
+
+on:
+  pull_request:
+    paths: ["workshop/**", ".github/workflows/workshop.yml"]
+  push:
+    branches: [main]
+    paths: ["workshop/**", ".github/workflows/workshop.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workshop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  meltpool:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workshop/meltpool
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Add the WebAssembly target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Compile the engine for the browser
+        run: cargo check --locked --target wasm32-unknown-unknown -p meltpool-web
+
+      # Holds every shader against the limits a WebGPU browser may enforce. Needs no GPU.
+      - name: Check the shaders
+        run: cargo test --locked -p meltpool --test limits

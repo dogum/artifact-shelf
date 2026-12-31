@@ -1,0 +1,20 @@
+[package]
+name = "meltpool"
+description = "Real-time multiphysics where everything affects everything: water, ice, sand, jelly, rigid bodies and heat in one GPU solver."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["native"]
+# Vulkan, Metal and DX12 through wgpu.
+native = ["wgpu/std", "wgpu/wgsl", "wgpu/vulkan", "wgpu/metal", "wgpu/dx12"]
+# WebGPU in the browser.
+web = ["wgpu/std", "wgpu/wgsl", "wgpu/webgpu"]
+
+[dependencies]
+wgpu.workspace = true
+bytemuck.workspace = true
+
+[dev-dependencies]
+naga = { version = "30", features = ["wgsl-in"] }

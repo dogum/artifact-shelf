@@ -1,0 +1,12 @@
+[package]
+name = "meltpool-checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+meltpool = { workspace = true, features = ["native"] }
+wgpu.workspace = true
+bytemuck.workspace = true
+pollster = "0.4"
+png = "0.18"

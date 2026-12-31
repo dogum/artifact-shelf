@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Rust build output in the workshop
+target/
 .DS_Store
 *.log
 # local notes, e.g. which claude.ai artifact each slug came from

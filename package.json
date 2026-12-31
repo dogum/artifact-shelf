@@ -16,6 +16,7 @@
     "check": "node tools/check.mjs",
     "add": "node tools/add.mjs",
     "capture": "node tools/capture.mjs",
+    "workshop": "node tools/workshop.mjs",
     "test": "node tools/smoke.mjs",
     "test:browser": "node tools/smoke.mjs --browser"
   },

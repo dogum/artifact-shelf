@@ -55,6 +55,10 @@ You need Node 20 or later and git.
 
 6. **Commit and open a PR** against `main`. Keep it to one artifact per PR, and only touch `artifacts/<slug>/` and `media/<slug>/`. The PR template has a short checklist.
 
+### If your piece is built from source
+
+Most pieces are written as one HTML file. If yours comes out of a compiler or a bigger project, the finished HTML file is all the shelf needs, and a `repo:` line in the front matter links to your source. Source that has no repository of its own can live here in `workshop/<slug>/`; open an issue first, and see [workshop/README.md](workshop/README.md) for how it fits together.
+
 ### With Claude Code
 
 The repo ships a Claude skill that does steps 2–5 for you. In your clone:
@@ -81,7 +85,7 @@ Send a PR that changes files in your own `artifacts/<slug>/` folder, and bump `u
 
 The generator is one Node script with no runtime dependencies. Before you start, read [CLAUDE.md](CLAUDE.md) (it's written for coding agents, but it's the shortest description of the rules) and the "How it's built" section of the [README](README.md#how-its-built). The main rules:
 
-- **No runtime dependencies.** Node built-ins and hand-written code only. Playwright is the one dev dependency.
+- **No runtime dependencies.** Node built-ins and hand-written code only. Playwright is the one dev dependency. The source of a built piece in [`workshop/`](workshop/) may use what it needs, because the site is built from its finished page.
 - **Relative links.** Templates get a linker `L(path)` per page; never hardcode `/artifact-shelf/`.
 - **Don't restyle other people's artifacts.** Fixes inside an `artifacts/*/index.html` are limited to what a public page needs, and each one is recorded under Notes in that artifact's `about.md`.
 - **Keep new UI in the shelf's vocabulary**: paper labels, clips, ledges, the tokens at the top of `src/assets/shelf.css`.

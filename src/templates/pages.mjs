@@ -41,7 +41,7 @@ function itemLd(ctx, it) {
     image: m.og ? site.abs(m.og) : m.poster ? site.abs(m.poster) : undefined,
     screenshot: m.poster ? site.abs(m.poster) : undefined,
     isPartOf: { '@type': 'CollectionPage', name: config.title, url: site.abs('') },
-    isBasedOn: it.repoUrl ? { '@type': 'SoftwareSourceCode', name: it.project ? it.project.name : it.repo, codeRepository: it.repoUrl } : undefined,
+    isBasedOn: it.workshop ? { '@type': 'SoftwareSourceCode', name: it.title, programmingLanguage: it.workshop.made, codeRepository: `${config.repo}/tree/${config.branch}/${it.workshop.path}` } : it.repoUrl ? { '@type': 'SoftwareSourceCode', name: it.project ? it.project.name : it.repo, codeRepository: it.repoUrl } : undefined,
   };
 }
 
@@ -106,7 +106,7 @@ export function homePage(ctx, L) {
         <div><dt>Artifacts</dt><dd>${pad(listed.length)}</dd></div>
         <div><dt>Shelves</dt><dd>${pad(shelves.length)}</dd></div>
         <div><dt>Total weight</dt><dd>${formatBytes(bytes)}</dd></div>
-        <div><dt>Build step</dt><dd>None</dd></div>
+        <div><dt>To install</dt><dd>None</dd></div>
       </dl>
     </div>
     <div class="window-cases" data-showcase>
@@ -235,7 +235,10 @@ export function itemPage(ctx, L, it) {
   const m = ctx.media(it.slug);
   const stage = it.stage || it.shelfInfo.stage || 'wide';
   const playUrl = L(`a/${it.slug}/play/`);
-  const sourceUrl = `${config.repo}/blob/${config.branch}/artifacts/${it.slug}/index.html`;
+  // A piece with source in the workshop sends people there; the page itself is only what came out.
+  const sourceUrl = it.workshop
+    ? `${config.repo}/tree/${config.branch}/${it.workshop.path}`
+    : `${config.repo}/blob/${config.branch}/artifacts/${it.slug}/index.html`;
   const embed = `<iframe src="${site.abs(`a/${it.slug}/play/`)}" title="${it.title.replace(/"/g, '&quot;')}" width="960" height="600" style="border:0;max-width:100%" allow="fullscreen" loading="lazy"></iframe>`;
 
   const body = html`<main id="main" class="item-page" style="--hue:${it.shelfInfo.hue}">
@@ -249,7 +252,10 @@ export function itemPage(ctx, L, it) {
     <p class="eyebrow"><span class="dot"></span><span>No. ${pad(it.no)} · ${it.shelfInfo.name} · ${fmtDate(it.made, 'long')}${it.guest ? html` · by ${byline(it)}` : ''}</span></p>
     <h1 class="item-title">${it.title}</h1>
     <p class="lede">${it.summary}</p>
-    ${it.repoUrl ? html`<p class="item-project">
+    ${it.workshop ? html`<p class="item-project">
+      <a class="item-project-main" href="${sourceUrl}">${icons.code({ size: 16 })}<span>Written in <strong>${it.workshop.made}</strong>, source in the workshop</span>${icons.external({ size: 13 })}</a>
+      ${it.links.map((l) => html`<a href="${l.url}">${l.label} ${icons.external({ size: 13 })}</a>`)}
+    </p>` : it.repoUrl ? html`<p class="item-project">
       <a class="item-project-main" href="${it.repoUrl}">${icons.github({ size: 16 })}<span>Part of <strong>${it.project ? it.project.name : it.repo}</strong> on GitHub</span>${icons.external({ size: 13 })}</a>
       ${it.links.map((l) => html`<a href="${l.url}">${l.label} ${icons.external({ size: 13 })}</a>`)}
     </p>` : it.links.length ? html`<p class="item-project">${it.links.map((l) => html`<a href="${l.url}">${l.label} ${icons.external({ size: 13 })}</a>`)}</p>` : ''}
@@ -295,6 +301,7 @@ export function itemPage(ctx, L, it) {
           ${it.tech.libraries.length ? html`<div><dt>Libraries</dt><dd>${it.tech.libraries.join(', ')}</dd></div>` : ''}
           <div><dt>File</dt><dd>1 HTML file, ${formatBytes(it.tech.bytes)} <span class="muted">(${formatBytes(it.tech.gzip)} gzipped)</span></dd></div>
           <div><dt>Lines</dt><dd>${it.tech.lines.toLocaleString('en-US')}</dd></div>
+          ${it.workshop ? html`<div><dt>Built from</dt><dd><a href="${sourceUrl}">${it.workshop.made}</a></dd></div>` : ''}
           ${it.repoUrl ? html`<div><dt>Project</dt><dd><a href="${it.repoUrl}">${it.project ? it.project.name : it.repo}</a></dd></div>` : ''}
         </dl>
         <ul class="label-tags" role="list">${it.tags.map((t) => html`<li><a href="${L(`tag/${t}/`)}">#${t}</a></li>`)}</ul>

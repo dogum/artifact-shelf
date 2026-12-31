@@ -5,6 +5,7 @@ import path from 'node:path';
 import { parseFrontmatter } from './frontmatter.mjs';
 import { renderMarkdown, plainText, slugify } from './markdown.mjs';
 import { detect, medium } from './detect.mjs';
+import { loadWorkshop } from './workshop.mjs';
 
 export const STATUSES = ['published', 'unlisted', 'draft'];
 
@@ -43,6 +44,7 @@ export function loadShelf(root, config, { includeDrafts = false } = {}) {
     const source = fs.readFileSync(htmlPath, 'utf8');
     const tech = detect(source);
     const md = renderMarkdown(body, { headingOffset: 0 });
+    const workshop = loadWorkshop(root, slug);
 
     const item = {
       slug,
@@ -62,6 +64,7 @@ export function loadShelf(root, config, { includeDrafts = false } = {}) {
         time: data.capture_time ? String(data.capture_time) : null,
         timezone: data.capture_timezone || null,
         motion: data.capture_motion === 'reduce' ? 'reduce' : null,
+        own: data.capture_poster === 'own',
       },
       author: parsePerson(data.author, config.author),
       repo: data.repo ? String(data.repo) : null,
@@ -72,7 +75,8 @@ export function loadShelf(root, config, { includeDrafts = false } = {}) {
       words: plainText(body).split(' ').filter(Boolean).length,
       source,
       tech,
-      medium: medium(tech),
+      medium: workshop?.medium || medium(tech),
+      workshop,
       folder,
     };
 
