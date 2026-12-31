@@ -168,6 +168,35 @@ impl Sim {
         self.notice();
     }
 
+    /// Makes a wooden body as burnt as this, and burning over that share of its
+    /// surface: for a world that was saved with a fire in it. Which patches were
+    /// alight is not saved, so they come back spread evenly.
+    pub fn relight(&mut self, queue: &wgpu::Queue, slot: usize, fuel: f32, burn: f32) {
+        if self.mirror[slot].shape == 0 || self.mirror[slot].fuel < 0.0 {
+            return;
+        }
+        let (fuel, burn) = (fuel.clamp(0.0, 1.0), burn.clamp(0.0, 1.0));
+        self.poke(queue, slot, |b| {
+            let k = (0.25 + 0.75 * fuel) / (0.25 + 0.75 * b.fuel);
+            (b.fuel, b.burn) = (fuel, burn);
+            b.density *= k;
+            b.mass *= k;
+            b.inertia = b.inertia.map(|i| i * k);
+        });
+        let cold = self.mirror[slot].temp;
+        let skin: [[f32; 4]; SKIN] = std::array::from_fn(|i| {
+            let lit = ((i as u32).wrapping_mul(2654435761) >> 16) as f32 / 65536.0 < burn;
+            if lit {
+                [650.0, fuel, 0.0, 1.0]
+            } else {
+                [cold, fuel, 0.0, 0.0]
+            }
+        });
+        queue.write_buffer(&self.skin_buf, (slot * size_of_val(&skin)) as u64, cast_slice(&skin));
+        self.params.burns = 1;
+        self.notice();
+    }
+
     pub fn remove_solid(&mut self, queue: &wgpu::Queue, slot: usize) {
         self.poke(queue, slot, |b| b.shape = 0);
         for i in 0..self.mirror.len() {
@@ -321,7 +350,8 @@ impl Sim {
             let [u, v] = across(t.dir);
             if matches!(t.kind, Kind::Ice | Kind::Rock) {
                 // Solid stuff comes in lumps.
-                let side = (0.9 * t.radius).clamp(2.0 * h, 0.2).max(2.0 * h);
+                // At least two cells wide, which on the coarsest grid is over 0.2 m.
+                let side = (0.9 * t.radius).min(0.2).max(2.0 * h);
                 self.owed[slot] += area * t.speed * dt / side.powi(3) * 0.45;
                 if self.owed[slot] >= 1.0 {
                     self.owed[slot] -= 1.0;

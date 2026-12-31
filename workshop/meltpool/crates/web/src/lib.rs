@@ -291,6 +291,20 @@ impl App {
             }
         }
         self.enter(s);
+        for (i, v) in bodies.chunks_exact(ROW).enumerate() {
+            if v[0] < 0.5 {
+                // Nobody home. The slot stays, so that hinges still find their mates.
+                self.sim.remove_solid(&self.queue, i);
+            } else {
+                self.carry_fire(i, v);
+            }
+        }
+    }
+
+    fn carry_fire(&mut self, slot: usize, v: &[f32]) {
+        if (0.0..1.0).contains(&v[32]) || v[33] > 0.0 {
+            self.sim.relight(&self.queue, slot, v[32], v[33]);
+        }
     }
 
     /// The first argument of `open`, for the world as it is.
@@ -326,7 +340,9 @@ impl App {
 
     /// Adds a body. Returns its slot, or -1 when there are too many.
     pub fn add_body(&mut self, v: &[f32]) -> i32 {
-        self.sim.add_solid(&self.queue, &solid_of(v)).map_or(-1, |i| i as i32)
+        let Some(i) = self.sim.add_solid(&self.queue, &solid_of(v)) else { return -1 };
+        self.carry_fire(i, v);
+        i as i32
     }
 
     /// Swaps a body for another version of itself; it keeps its place.

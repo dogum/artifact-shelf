@@ -91,7 +91,7 @@ Once a frame, `heat.wgsl` conducts, melts, freezes, sets and boils, `fire.wgsl` 
 
 `cargo run --release -p meltpool-checks` compares the engine with answers you can work out with a pencil. Add a name to run one of them. These results are from a software Vulkan driver, so a real GPU will differ in the last digits.
 
-All 30 pass.
+All 32 pass.
 
 | Claim | Expected | Got |
 |---|---|---|
@@ -115,6 +115,7 @@ All 30 pass.
 | Undo puts every particle back exactly | every byte the same, and it runs on calmly | the same, up to 0.4 m/s later, 6.5 MB kept |
 | A saved world opens at another size with as much of everything | as much of each (within 8%), as warm (within 3 C) | Ice 119 to 116 kg, Water 2037 to 2013 kg, Honey 987 to 951 kg, 3.7% and 1.4 C off, 4500 cubes |
 | Flames give off the energy of the wood that is gone | 287 kJ from 1.33 kg of wood (within 5%), and mostly out after a swim | 280 kJ, 1.33 kg lighter, burning 1.00 before and 0.12 after a swim |
+| Ice and rock can be poured on every grid, from the coarsest up | 45 litres each in 2 s, in lumps, so over 20 | Ice at 120 mm 41, Rock at 120 mm 45, Ice at 100 mm 40, Rock at 100 mm 43, Ice at 75 mm 44, Rock at 75 mm 47 litres |
 | A plank on a hinge swings like the textbook says | 1.330 s a swing (within 1%), as wide after 15 s | 1.330 s, 100% as wide |
 | A motor turns two bodies against each other, and no more | 0.55 rad/s after 0.5 s, 6.00 in the end, no spin from nowhere, 0.200 m apart | 0.54, 6.00, 0.0% left over, 0.200 m |
 | Lava in water turns to rock at the textbook temperature | 44.3 C (within 1.0), all of it rock on the floor, no heat lost | rock 44.8 C, water 44.3 C, 100% set, middle at 0.05 m, heat -0.00% |

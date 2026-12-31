@@ -43,6 +43,12 @@ const CHECKS: &[Check] = &[
     ("undo", "Undo puts every particle back exactly", undo),
     ("save", "A saved world opens at another size with as much of everything", save),
     ("fire", "Flames give off the energy of the wood that is gone", fire),
+    (
+        "fire-kept",
+        "A crate saved while it burns is as burnt, and still burning, when opened",
+        fire_kept,
+    ),
+    ("solid-pour", "Ice and rock can be poured on every grid, from the coarsest up", solid_pour),
     ("pendulum", "A plank on a hinge swings like the textbook says", pendulum),
     ("motor", "A motor turns two bodies against each other, and no more", motor),
     ("lava-sets", "Lava in water turns to rock at the textbook temperature", lava_sets),
@@ -361,6 +367,78 @@ fn save() -> Outcome {
         expected: "as much of each (within 8%), as warm (within 3 C)".into(),
         got: format!("{told}{worst:.1}% and {warm:.1} C off, {} cubes", map.what.len()),
         pass: worst < 8.0 && warm < 3.0,
+    }
+}
+
+/// A burning crate goes into a file and comes out again, as the page does it.
+fn fire_kept() -> Outcome {
+    let h = 0.08;
+    let mut s = Scene::new([25, 30, 25], h);
+    (s.heat_speed, s.air_loss) = (60.0, 15.0);
+    let mut c = Solid::crate_box([0.12; 3], [1.0, 0.3, 1.0], 0.5);
+    c.hold = Hold::Fixed;
+    s.solids.push(c);
+    let mut rig = Rig::new(&s);
+    rig.sim.relight(&rig.queue, 0, 0.8, 0.3);
+    run(&mut rig, 0.6);
+    let old = rig.bodies()[0];
+    let mut again = Rig::new(&Scene { solids: vec![Solid::from_body(&old, &[])], ..s });
+    again.sim.relight(&again.queue, 0, old.fuel, old.burn);
+    run(&mut again, 0.1);
+    let new = again.bodies()[0];
+    run(&mut again, 2.0);
+    let later = again.bodies()[0];
+    Outcome {
+        expected:
+            "as much wood left (within 2%), as much of it alight (within 0.1), and burning on"
+                .into(),
+        got: format!(
+            "{:.1}% left, then {:.1}%; {:.2} alight, then {:.2}; 2 s later {:.1}% and {:.2}",
+            old.fuel * 100.0,
+            new.fuel * 100.0,
+            old.burn,
+            new.burn,
+            later.fuel * 100.0,
+            later.burn
+        ),
+        pass: old.fuel < 0.8
+            && (new.fuel - old.fuel).abs() < 0.02
+            && (new.mass / old.mass - 1.0).abs() < 0.02
+            && (new.burn - old.burn).abs() < 0.1
+            && later.fuel < new.fuel - 0.01
+            && later.burn > 0.5 * old.burn,
+    }
+}
+
+/// Every cell size the page offers, down to where it gets slow to check.
+fn solid_pour() -> Outcome {
+    let (mut least, mut told) = (f32::MAX, String::new());
+    for h in [0.12_f32, 0.1, 0.075] {
+        for (kind, temp) in [(Kind::Ice, -12.0), (Kind::Rock, 20.0)] {
+            let mut s = Scene::new([1.6, 1.8, 1.6].map(|v: f32| (v / h).round() as u32), h);
+            s.capacity = 60_000;
+            let mut rig = Rig::new(&s);
+            rig.sim.pour(Some(Tap {
+                kind,
+                temp,
+                pos: [0.8, 1.4, 0.8],
+                dir: [0.0, -1.0, 0.0],
+                radius: 0.1,
+                speed: 1.6,
+            }));
+            run(&mut rig, 2.0);
+            let p = rig.read().0;
+            let made: f32 = p.iter().filter(|q| q.is(kind)).map(|q| q.mass()).sum();
+            let rho = if kind == Kind::Ice { 0.917 } else { 2.5 };
+            let litres = made / rho * h.powi(3) * 1000.0;
+            least = least.min(litres);
+            told += &format!("{kind:?} at {:.0} mm {litres:.0}, ", h * 1000.0);
+        }
+    }
+    Outcome {
+        expected: "45 litres each in 2 s, in lumps, so over 20".into(),
+        got: format!("{}litres", told),
+        pass: least > 20.0,
     }
 }
 
