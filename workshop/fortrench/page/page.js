@@ -62,10 +62,13 @@ box.onpointerdown=e=>{if(!mode)return;e.preventDefault();if(id!==null)return;id=
 box.onpointermove=e=>{if(e.pointerId===id)send(2,e)};
 box.onpointerup=box.onpointercancel=e=>{if(e.pointerId===id){send(0,e);id=null}};
 box.oncontextmenu=e=>e.preventDefault();
-addEventListener('pointerdown',e=>{active=box.contains(e.target);if(pcReady)pc.keyboard_set_enabled(active)},true);
+// Pressing anywhere else takes the keyboard away from the screen. The blur makes this page and the emulated PC let go of keys still held.
+addEventListener('pointerdown',e=>{const was=active;active=box.contains(e.target);if(was&&!active)dispatchEvent(new Event('blur'));if(pcReady)pc.keyboard_set_enabled(active)},true);
 const K={ArrowLeft:75,ArrowRight:77,KeyA:30,KeyD:32,Digit1:2,Digit2:3,Digit3:4,Escape:1,Space:57,Enter:28};
-const press=(e,d)=>{if(mode!=='web'||!active||!(e.code in K)||e.target.closest('input,button,pre'))return;e.preventDefault();F.web_key(K[e.code],d)};
-addEventListener('keydown',e=>press(e,1));addEventListener('keyup',e=>press(e,0));
+const held=new Set;
+addEventListener('keydown',e=>{if(mode!=='web'||!active||!(e.code in K)||e.target.closest('input,button,pre'))return;e.preventDefault();held.add(e.code);F.web_key(K[e.code],1)});
+addEventListener('keyup',e=>{if(held.delete(e.code))F.web_key(K[e.code],0)});
+addEventListener('blur',()=>{for(const c of held)F.web_key(K[c],0);held.clear()});
 const rest=()=>{const want=on&&!document.hidden;if(mode==='web'){if(want)start();else{stop();$('rate').textContent='Paused while off screen'}}
   if(mode==='pc'&&pcReady)try{if(want!==pc.is_running())want?pc.run():pc.stop()}catch{}};
 document.addEventListener('visibilitychange',rest);
