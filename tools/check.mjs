@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, loadShelf } from '../src/lib/collection.mjs';
 import { formatBytes } from '../src/lib/detect.mjs';
+import { readStamp, sourceHash } from '../src/lib/workshop.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
@@ -39,6 +40,8 @@ for (const it of shelf.items) {
   if (odd.length) add(it.slug, 'info', `loads from ${odd.join(', ')}`);
   if (t.bytes > 1.5 * 1024 * 1024) add(it.slug, 'warn', `large file: ${formatBytes(t.bytes)}`);
 
+  if (it.workshop && readStamp(it.source) !== sourceHash(it.workshop)) add(it.slug, 'warn', `the page doesn't match its source in ${it.workshop.path} → npm run workshop -- ${it.slug}`);
+
   const about = it.body;
   if (/\bTODO\b/.test(about + it.summary)) add(it.slug, it.status === 'published' ? 'error' : 'warn', 'about.md still has TODO placeholders');
   for (const [re, label] of AI_ISMS) {
@@ -54,7 +57,7 @@ for (const it of shelf.items) {
   if (!fs.existsSync(path.join(mediaDir, 'poster.webp'))) add(it.slug, 'info', 'no poster yet → npm run capture');
   else if (fs.existsSync(capFile)) {
     const cap = JSON.parse(fs.readFileSync(capFile, 'utf8'));
-    if (cap.hash !== t.hash) add(it.slug, 'info', 'poster is older than the artifact → npm run capture');
+    if (cap.hash !== t.hash && !it.capture.own) add(it.slug, 'info', 'poster is older than the artifact → npm run capture');
   }
 }
 

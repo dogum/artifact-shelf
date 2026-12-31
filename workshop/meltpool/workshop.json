@@ -1,0 +1,8 @@
+{
+  "build": "sh build-web.sh",
+  "output": "dist/index.html",
+  "sources": ["Cargo.toml", "Cargo.lock", "build-web.sh", "crates/meltpool", "crates/web", "web"],
+  "made": "Rust and WGSL",
+  "medium": ["WebGPU", "WebAssembly", "Web Audio"],
+  "needs": "Rust with the wasm32-unknown-unknown target, wasm-bindgen-cli 0.2.131 and Node 20 or later"
+}

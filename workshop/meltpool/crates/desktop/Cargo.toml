@@ -1,0 +1,11 @@
+[package]
+name = "meltpool-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+meltpool = { workspace = true, features = ["native"] }
+wgpu.workspace = true
+winit = "0.30"
+pollster = "0.4"

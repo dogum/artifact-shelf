@@ -22,10 +22,18 @@ All notable changes to this project are documented here. Versions follow [semant
 - The home display window rotates through every featured artifact; it was capped at seven.
 - `stage: tall` in an artifact's front matter gives it the tall stage on any shelf (documented in docs/WRITEUPS.md). The Navier–Stokes page's figures now work only while on screen.
 
+### Workshop
+- `workshop/<slug>/` holds the source of pieces that are built from something bigger than a page. `workshop.json` says how, `npm run workshop -- <slug>` builds the page, stamps it with a hash of its source and puts it on the shelf, and `npm run check` warns when page and source no longer match. The page stays committed, so the site still builds with nothing but Node.
+- The home page counts "None" to install where it said there was no build step, since one piece now has one.
+- A built piece's page says what it was written in, and its **Source** button opens the workshop folder.
+- `.github/workflows/workshop.yml` compiles the Rust pieces and runs their quick tests when something in `workshop/` changes.
+
 ### Tools
+- `capture_poster: own` in an artifact's front matter keeps a poster made by hand, for pieces the capture browser can't show, such as ones that need WebGPU. The small copy and the share card are made from it.
 - `capture_motion: reduce` in an artifact's front matter runs the poster browser with reduced motion, for pages that animate into the state the poster should show. The capture browser renders slowly, so a fade or a tour could be caught halfway (documented in docs/WRITEUPS.md and the shelf skill).
 
 ### Artifacts
+- Meltpool, on the Simulations shelf and in the display case: a physics sandbox where water, ice, lava, rock, oil, honey, sand, jelly, fire and machines all act on each other. Pour and drain, build with crates, walls, hinges, motors, wheels, propellers and fans, freeze, burn and cut, change the size, gravity and temperature of the room, and undo any of it. Probes draw graphs, six challenges set a goal, and a link holds the whole scene. The engine is Rust and WGSL running on WebGPU, inside one HTML file, and it is the first piece whose source lives in the new workshop.
 - Cloud Paper, on the Simulations shelf with a tall stage and in the display case: a paper marbling tray. Drop ink on the water, draw a stylus or pull a comb through it, or watch one of seven patterns being made and take over. Every move has an inverse and the tray stores only the list of moves, so it runs backwards until the ink un-mixes and stays sharp at 400 times zoom. Then lay a sheet, peel off the print and bind it into a book with a leather spine, marbled endpapers and marbled page edges.
 - Every piece on the Simulations shelf now takes a turn in the display case, with Collision Course, Who Could Catch Him? and Pocket Black Hole joining. After infinity, on the Explainers shelf, joins too.
 - After infinity, on the Explainers shelf: about 117,600 points, one for every million people ever born, each with a place on Earth and a date. Twelve scenes turn that cloud through four dimensions, from a globe with its past nested inside it to a column of history, then a curve beside the 1960 equation that put infinity on Friday 13 November 2026. The column closes into the linked rings of the Hopf fibration, and you go through infinity to a white page where each new dot is a person born since you opened it. A dial turns the fourth dimension by hand, and a slider lights up a birth year.

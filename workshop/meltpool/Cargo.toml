@@ -1,0 +1,24 @@
+[workspace]
+members = ["crates/meltpool", "crates/checks", "crates/desktop", "crates/web"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+meltpool = { path = "crates/meltpool", default-features = false }
+wgpu = { version = "30.0.2", default-features = false }
+bytemuck = { version = "1", features = ["derive"] }
+
+[profile.release]
+lto = "thin"
+
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

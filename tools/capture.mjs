@@ -29,6 +29,8 @@ const shelf = loadShelf(ROOT, config, { includeDrafts: true });
 const todo = shelf.items.filter((it) => {
   if (cardsOnly) return it.status !== 'draft' && (!only.length || only.includes(it.slug));
   if (only.length) return only.includes(it.slug);
+  // A piece with a poster of its own is never captured for being new or changed.
+  if (it.capture.own) return false;
   if (force) return true;
   const cap = path.join(ROOT, 'media', it.slug, 'capture.json');
   if (!fs.existsSync(cap) || !fs.existsSync(path.join(ROOT, 'media', it.slug, 'poster.webp'))) return true;
@@ -62,7 +64,7 @@ const { server, url: base } = await serveDir(path.join(ROOT, 'artifacts'), { mou
 const tools = await browser.newPage();
 await tools.setContent('<!doctype html><title>tools</title>');
 
-async function toWebp(png, width, height, quality = 0.84) {
+async function toWebp(image, width, height, quality = 0.84, type = 'png') {
   const dataUrl = await tools.evaluate(async ({ src, width, height, quality }) => {
     const img = new Image();
     img.src = src;
@@ -74,7 +76,7 @@ async function toWebp(png, width, height, quality = 0.84) {
     g.imageSmoothingQuality = 'high';
     g.drawImage(img, 0, 0, width, height);
     return c.toDataURL('image/webp', quality);
-  }, { src: `data:image/png;base64,${png.toString('base64')}`, width, height, quality });
+  }, { src: `data:image/${type};base64,${image.toString('base64')}`, width, height, quality });
   return Buffer.from(dataUrl.split(',')[1], 'base64');
 }
 
@@ -178,6 +180,19 @@ async function captureOne(it) {
   console.log(`  ✓ ${it.slug.padEnd(32)} ${secs}s${errors.length ? `  \x1b[33m(${errors.length} page error${errors.length > 1 ? 's' : ''}: ${errors[0].slice(0, 90)})\x1b[0m` : ''}`);
 }
 
+// For a piece this browser can't show at its best, such as one that needs WebGPU: poster.webp is
+// supplied by hand, and only the smaller copy and the share card are made from it.
+async function fromOwnPoster(it) {
+  const dir = path.join(ROOT, 'media', it.slug);
+  const poster = path.join(dir, 'poster.webp');
+  if (!fs.existsSync(poster)) return console.log(`  ✗ ${it.slug}: capture_poster is "own", so put a 1280×800 media/${it.slug}/poster.webp there first`);
+  const bytes = fs.readFileSync(poster);
+  fs.writeFileSync(path.join(dir, 'poster-640.webp'), await toWebp(bytes, 640, 400, 0.8, 'webp'));
+  await card(ogHtml(it, bytes.toString('base64')), path.join(dir, 'og.jpg'));
+  fs.writeFileSync(path.join(dir, 'capture.json'), JSON.stringify({ hash: it.tech.hash, captured: new Date().toISOString(), own: true }, null, 2) + '\n');
+  console.log(`  ✓ ${it.slug.padEnd(32)} from its own poster`);
+}
+
 async function redrawCard(it) {
   const poster = path.join(ROOT, 'media', it.slug, 'poster.webp');
   if (!fs.existsSync(poster)) return console.log(`  · ${it.slug}: no poster yet, skipped`);
@@ -192,7 +207,7 @@ const queue = [...todo];
 const workers = Array.from({ length: Math.min(3, queue.length) }, async () => {
   while (queue.length) {
     const it = queue.shift();
-    try { await (cardsOnly ? redrawCard(it) : captureOne(it)); } catch (e) { console.log(`  ✗ ${it.slug}: ${e.message.split('\n')[0]}`); }
+    try { await (cardsOnly ? redrawCard(it) : it.capture.own ? fromOwnPoster(it) : captureOne(it)); } catch (e) { console.log(`  ✗ ${it.slug}: ${e.message.split('\n')[0]}`); }
   }
 });
 await Promise.all(workers);

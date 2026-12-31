@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meltpool</title>
+<meta name="description" content="A sandbox where water, ice, lava, fire, oil, sand and machines all act on each other. Build, pour, burn, freeze and share it, live in the browser.">
+<meta name="claude:search" content="Meltpool, a live 3D physics sandbox. Pour water, lava, oil, honey, sand and jelly, freeze and melt ice, set wood on fire, build with crates, walls, hinges, motors, water wheels, propellers, fans, taps and drains, and watch them all act on each other. Undo, save, share a scene, record a clip, probes with graphs, challenges, sound. Multiphysics simulation, fluid sandbox, WebGPU, Rust, WebAssembly.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/*css*/</style>
+</head>
+<body>
+<canvas id="pool" tabindex="0" aria-label="A live simulation of a tank. Use the selected tool inside the tank, drag outside it to turn the view, scroll to zoom."></canvas>
+<svg id="marks" aria-hidden="true"></svg>
+
+<header id="top">
+  <strong id="brand">Meltpool</strong>
+  <input id="name" aria-label="Name of this scene" maxlength="60" spellcheck="false" autocomplete="off">
+  <div class="set">
+    <button id="undo" data-icon="undo" title="Undo (Ctrl Z)" disabled>Undo</button>
+    <button id="redo" data-icon="redo" title="Redo (Ctrl Shift Z)" disabled>Redo</button>
+  </div>
+  <button id="play" data-icon="pause" title="Play or pause (Space)">Pause</button>
+  <span class="gap"></span>
+  <p id="pace" role="status"></p>
+  <div class="set">
+    <button id="tosound" data-icon="mute" title="Sound" aria-pressed="false">Sound</button>
+    <button id="tochallenges" data-icon="flag" title="Challenges">Challenges</button>
+    <button id="tomore" data-icon="gear" title="Settings">Settings</button>
+  </div>
+  <button id="toshare" class="main" data-icon="share" title="Save and share">Share</button>
+</header>
+
+<nav id="tools" aria-label="Tools"></nav>
+<section id="options" aria-label="Tool options" hidden></section>
+
+<aside id="side" aria-label="Inspector">
+  <button id="sidegrip" aria-expanded="true"><span id="sidetitle">Room</span></button>
+  <div id="sidebody"></div>
+</aside>
+
+<footer id="bottom">
+  <div id="scenes" class="strip" aria-label="Scenes"></div>
+  <div id="time" class="set" role="group" aria-label="Time">
+    <button id="play2" data-icon="pause" title="Play or pause (Space)">Pause</button>
+    <button id="full" title="Normal speed" aria-pressed="true">1×</button>
+    <button id="slow" title="A quarter of normal speed" aria-pressed="false">¼×</button>
+  </div>
+</footer>
+<p id="hint" role="status"></p>
+<div id="toast" role="status" hidden></div>
+
+<section id="goal" hidden aria-live="polite">
+  <div><strong id="goalname"></strong><p id="goalsay"></p></div>
+  <button id="goalagain">Start over</button><button id="goalstop">Leave</button>
+  <progress id="goalbar" max="1" value="0" aria-label="How far along"></progress>
+</section>
+
+<dialog id="share" aria-labelledby="sharet"><h2 id="sharet">Save and share</h2><div class="cards" id="sharecards"></div><footer><button class="close">Close</button></footer></dialog>
+<dialog id="challenges" aria-labelledby="chalt"><h2 id="chalt">Challenges</h2><p>Each one opens a scene with a goal and only some of the tools. Your own scene is kept: Undo brings it back.</p><ol id="chals"></ol><footer><button class="close">Close</button></footer></dialog>
+<dialog id="more" aria-labelledby="moret"><h2 id="moret">Settings</h2><div id="morebody"></div><footer><button class="close">Close</button></footer></dialog>
+<dialog id="test" aria-labelledby="testtitle">
+  <h2 id="testtitle">Speed test</h2>
+  <p id="testsay"></p>
+  <table id="testtable" hidden><thead><tr><th scope="col">Particles</th><th scope="col">Physics, ms</th><th scope="col">Picture, ms</th><th scope="col">Frames a second</th><th scope="col">Once calm</th></tr></thead><tbody></tbody></table>
+  <h3 id="stagetitle" hidden></h3>
+  <ul id="stages"></ul>
+  <footer><button id="copy" disabled>Copy results</button><button id="again" disabled>Run again</button><button class="close">Close</button></footer>
+</dialog>
+<input id="file" type="file" accept=".json,.meltpool,application/json" hidden>
+
+<section id="wall" hidden>
+  <div>
+    <h2 id="walltitle">This browser can’t run it live</h2>
+    <p id="wallwhy"></p>
+    <img id="still" alt="Lava pouring into the pool, with steam rising off it" hidden>
+  </div>
+</section>
+<!--script-->
+</body>
+</html>

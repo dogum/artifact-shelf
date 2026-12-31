@@ -15,6 +15,8 @@ npm run capture        # posters + share cards for new/changed artifacts (Playwr
 npm run capture -- --cards   # redraw share cards only (after numbers shift)
 npm run add -- f.html --shelf toys   # put a new artifact on the shelf (starts as draft)
 npm run build:portable # dist/ that opens from disk (file://) or any subpath
+npm run workshop       # pieces built from source in workshop/, and whether their pages are up to date
+npm run workshop -- meltpool   # build one and put its page on the shelf (needs Rust, see its README)
 ```
 
 Run `npm test` before calling anything done. Run `npm run test:browser` after touching
@@ -27,16 +29,18 @@ artifacts/<slug>/index.html   the artifact, a complete single-file page (keep it
 artifacts/<slug>/about.md     front matter + writeup; schema and voice rules in docs/WRITEUPS.md
 media/<slug>/                 poster.webp, poster-640.webp, og.jpg, capture.json (committed)
 media/_site/og.jpg            the site's share card
+workshop/<slug>/              source of a piece that is built rather than written as a page (Rust and so on)
 pages/about.md                About page
 pages/contribute.md           Contribute page (how to send an artifact); built only if present
 CONTRIBUTING.md               the contributor guide; .github/ has issue forms, PR template, pr.yml
 shelf.config.json             title, url/base, author, shelves, projects (other repos)
 src/build.mjs                 the generator
 src/lib/                      frontmatter, markdown, detect (tech sniffing), collection (loading), html,
-                              backlink (the "Artifact Shelf" label on a piece opened on its own)
+                              backlink (the "Artifact Shelf" label on a piece opened on its own),
+                              workshop (what a built piece is made from, and the stamp that ties page to source)
 src/templates/                layout.mjs, pages.mjs, parts.mjs (cards, tags, header, footer)
 src/assets/                   shelf.css (all styling, design tokens at the top), shelf.js, fonts
-tools/                        add, check, capture, serve, smoke
+tools/                        add, check, capture, serve, smoke, workshop
 skills/artifact-shelf/        the companion Claude skill ("shelve this"), shipped as a plugin
 .claude-plugin/               plugin.json + marketplace.json for that plugin
 ```
@@ -46,9 +50,19 @@ skills/artifact-shelf/        the companion Claude skill ("shelve this"), shippe
 - **No runtime dependencies.** The generator and site use Node built-ins and hand-written
   code only. Playwright is the single dev dependency, and only `capture` and
   `test:browser` use it. Don't add a framework, bundler or markdown library.
+- **The workshop is the exception, and only the workshop.** A piece that is built from something bigger
+  than a page keeps its source in `workshop/<slug>/`, in whatever language and with whatever crates or
+  packages it needs. Greg allowed this so that a piece like Meltpool can live here whole. The terms:
+  `workshop.json` names one build command, the build leaves one HTML file that runs on its own, and that
+  file is committed to `artifacts/<slug>/`, so `npm run build` and the deploy never need the piece's
+  toolchain. Change the source, never the built page, then run `npm run workshop -- <slug>` and commit
+  both; `npm run check` warns when they don't match. Nothing in `src/` or `tools/` may import from
+  `workshop/`. See `workshop/README.md`.
 - **Relative links everywhere.** Templates get a linker `L(path)` per page; never hardcode
   `/artifact-shelf/`. Absolute URLs (canonical, OG, sitemap, feed) come from `site.abs()`.
   The 404 page is the one exception and uses absolute paths on purpose.
+- **A poster the capture browser can't take** (it has no WebGPU) is made by hand: put a 1280×800
+  `media/<slug>/poster.webp` there, set `capture_poster: own`, and `npm run capture -- <slug>` makes the rest.
 - **Artifacts are their authors' work.** Most are Greg's; contributed ones carry `author:` in
   their front matter. Don't restyle or refactor `artifacts/*/index.html`.
   Small fixes that a public page needs (a private link, a hard-coded personal location) are
